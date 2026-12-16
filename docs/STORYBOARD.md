@@ -81,4 +81,4 @@ The character voices are approved as they are. Leave them alone unless asked to 
 - **Prompt:** `"<voiceStyle>: <line>"`, sent live to Gemini TTS (`api/_lib/gemini.js`, `speak()`).
 - **Model order:** `gemini-3.1-flash-tts-preview`, then `gemini-2.5-flash-preview-tts`, then `gemini-3.8-flash-lite-tts`. The first two perform the style. The 3.8 Lite voice reads the style aloud, so it stays last and gets the note separated from the line.
 - **Per-character voices and styles:** `api/_lib/personas.js`.
-- **Known-good state:** git tag `voice-locked` (commit c5359c1), Vercel deployment `dpl_5Sx8gaQpdZb9yJBfcaueQSBhh6P1`. If the voice ever regresses, roll back to these.
+- **Known-good state:** commit `c5359c1`, Vercel deployment `dpl_5Sx8gaQpdZb9yJBfcaueQSBhh6P1`. If the voice ever regresses, roll back to these.
