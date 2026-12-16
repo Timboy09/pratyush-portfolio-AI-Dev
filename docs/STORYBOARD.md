@@ -82,3 +82,21 @@ The character voices are approved as they are. Leave them alone unless asked to 
 - **Model order:** `gemini-3.1-flash-tts-preview`, then `gemini-2.5-flash-preview-tts`, then `gemini-3.8-flash-lite-tts`. The first two perform the style. The 3.8 Lite voice reads the style aloud, so it stays last and gets the note separated from the line.
 - **Per-character voices and styles:** `api/_lib/personas.js`.
 - **Known-good state:** commit `c5359c1`, Vercel deployment `dpl_5Sx8gaQpdZb9yJBfcaueQSBhh6P1`. If the voice ever regresses, roll back to these.
+
+## New Faces: six screen tests (Nano Banana 3 via Ekly, 2K)
+
+Separate from the locked cast and its night-only style lock. Same gouache/oil hand and one vermilion accent, but **the light changes per character**, because the iconic-scenes study showed brightness follows mood.
+
+Each character has four paintings: a **poster** (3:4, resting face), a **world** (21:9, the setup wide), a **tender** close-up (16:9, painted over the visitor's shoulder) and a **peak** (16:9, the gesture). The world, tender and peak frames used the poster as a face reference.
+
+| Character | Rasa | Light | poster | world | tender | peak |
+|---|---|---|---|---|---|---|
+| Noor Mirza, Lucknow | love | golden hour | `65eac144` | `a34e1454` | `740cec8f` | `48bbd970` |
+| Agnelo D'Souza, Goa | laughter | morning | `25db1b7b` | `eceb1849` | `6bec0dd4` | `410f003b` |
+| Kamakshi Paati, Madurai | compassion | dawn | `8b554034` | `f5eb3dc5` | `8217afa6` | `30f8980b` |
+| Moni-di, Kolkata | fear | midnight fog | `39bc2d47` | `2a294df4` | `5204c0c2` | `cdccc35d` |
+| Thakur Bhairon Singh, Thar | fury | white noon | `d6d55870` | `251cf20d` | `ad45a7cd` | `ad7d2fa8` |
+| Kunjiraman Asan, Kerala | wonder | oil lamp | `79be6902` | `ca04b6d5` | `9d8a6991` | `2fc0701d` |
+
+(First 8 characters of each Ekly generation ID.) 24 images × about 2.5 credits ≈ **60 credits**. The painted cream border Nano Banana adds was trimmed locally, and depth maps were made locally with Depth Anything V2 (no cost).
+Files: `public/new-faces/art/{id}-{poster,world,tender,peak}.webp` (+ `-sm`), depth in `public/new-faces/depth/`.

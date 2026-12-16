@@ -18,6 +18,9 @@
 | **The Machine** | A film strip of 10 painted frames, one per layer: persona cards → memory → guards → evals → SFT → DPO → vLLM → metrics → voice → living paintings (with a painting/depth wipe) | – |
 | **Character Factory** | One line of idea → persona card + generated poster + voice → chat with them | ✅ |
 
+### A separate page: [New Faces · the Screen Test](https://cinemachine.vercel.app/new-faces/)
+Six new characters, kept apart from the locked main cast and the homepage. Each one is cast for a *rasa* the main cast doesn't play (love, laughter, compassion, fear, fury, wonder), from a different region of India, in a different light. Each has three painted faces (resting, tender, peak) and a scene in three beats: the **Screen Test** player cuts between three paintings on the spoken word, with framing and grade per shot. Each one also has a live booth with memory and voice. The design comes from a frame-by-frame study of iconic Hindi film scenes ([`docs/STUDY-ICONIC-SCENES.md`](docs/STUDY-ICONIC-SCENES.md)) and an audit of the main cast against it ([`docs/AUDIT-LOCKED-FOUR.md`](docs/AUDIT-LOCKED-FOUR.md)).
+
 ## Stack
 - **Frontend:** Vite, vanilla JS, CSS scroll-driven animations (with `@supports` and static fallbacks), self-hosted fonts (Anton, Yatra One, Rozha One, Space Grotesk, JetBrains Mono)
 - **Backend:** Vercel Functions (`/api/*`, Web `Request`/`Response`), Gemini 3.1 Flash-Lite (chat and JSON), Gemini TTS, model fallback chains, per-IP rate limits

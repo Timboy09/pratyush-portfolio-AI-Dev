@@ -33,4 +33,7 @@ const vercelApi = () => ({
   },
 });
 
-export default defineConfig({ plugins: [vercelApi()] });
+export default defineConfig({
+  plugins: [vercelApi()],
+  build: { rollupOptions: { input: { main: 'index.html', newfaces: 'new-faces/index.html' } } },
+});

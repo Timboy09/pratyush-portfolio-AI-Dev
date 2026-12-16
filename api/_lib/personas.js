@@ -2,6 +2,7 @@
 // CHARACTERS LOCKED: approved by listeners as they are (see docs/WHAT-MAKES-IT-WORK.md). Do not edit these cards without an explicit request.
 // The prompt renderer mirrors kirdaar/persona.py so behaviour matches the Python engine.
 import { clip } from './http.js';
+import { NEW_FACES } from './newfaces.js';
 
 export const PERSONAS = {
   bhai: {
@@ -90,7 +91,7 @@ export function customPersona(c) {
 
 export function resolvePersona(body) {
   if (body.custom) return customPersona(body.custom);
-  return PERSONAS[body.persona] || null;
+  return PERSONAS[body.persona] || NEW_FACES[body.persona] || null;
 }
 
 export const VOICES = ['Zephyr', 'Puck', 'Charon', 'Kore', 'Fenrir', 'Leda', 'Orus', 'Aoede', 'Callirrhoe', 'Autonoe', 'Enceladus', 'Iapetus', 'Umbriel', 'Algieba', 'Despina', 'Erinome', 'Algenib', 'Rasalgethi', 'Laomedeia', 'Achernar', 'Alnilam', 'Schedar', 'Gacrux', 'Pulcherrima', 'Achird', 'Zubenelgenubi', 'Vindemiatrix', 'Sadachbia', 'Sadaltager', 'Sulafat'];

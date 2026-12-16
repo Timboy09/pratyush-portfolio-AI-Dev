@@ -119,6 +119,11 @@ export function createDirector(dialog) {
       shot = SHOTS[shotIx];
       if (/!["'”)]*$/.test(lineText.trim())) punch = 0.05;
     },
+    /** Optional, for scripted scenes: frame a specific shot and re-anchor the zoom on a new focal point. */
+    frame(next, fx, fy, kick = 0) {
+      if (fx != null) { ox = fx; oy = fy; }
+      shot = next; punch = Math.max(punch, kick);
+    },
     /** A word was spoken (drives the light when there is no audio to analyse). */
     beat(strong) { fake = Math.max(fake, strong ? 0.9 : 0.55); },
     stop() {

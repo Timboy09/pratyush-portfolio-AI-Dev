@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>New Faces · Screen Test — CineMachine</title>
+  <meta name="description" content="Six new AI characters in screen test at CineMachine: one for each missing rasa, from Lucknow to the Thar. Painted worlds, three faces each, a scene in three beats, live voice and memory. By Pratyush Singh." />
+  <meta name="author" content="Pratyush Singh" />
+  <meta name="theme-color" content="#0b0912" />
+  <meta property="og:title" content="New Faces · Screen Test — CineMachine" />
+  <meta property="og:description" content="Six strangers audition for the main stage. Each brings a feeling the main cast doesn't." />
+  <meta property="og:image" content="https://cinemachine.vercel.app/new-faces/art/noor-world.webp" />
+  <meta property="og:url" content="https://cinemachine.vercel.app/new-faces/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="nf">
+  <a class="skip" href="#cast">Skip to the six</a>
+
+  <!-- cold open: the six faces flash by, then the title card (first visit only, never under reduced motion) -->
+  <div class="nf-open" aria-hidden="true">
+    <div class="nf-open-reel"></div>
+    <p class="nf-open-card"><small>CineMachine presents</small><b lang="hi">नए चेहरे</b><span>Screen test</span></p>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="CineMachine, main stage"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e8261b"/><circle cx="32" cy="32" r="25" fill="none" stroke="#ffb21a" stroke-width="2.5"/><g fill="#0b0912"><circle cx="32" cy="17" r="6"/><circle cx="46.3" cy="27.4" r="6"/><circle cx="40.8" cy="44.1" r="6"/><circle cx="23.2" cy="44.1" r="6"/><circle cx="17.7" cy="27.4" r="6"/></g><circle cx="32" cy="32" r="3.5" fill="#f4e7c9"/></svg><span class="wordmark">CINE<b>MACHINE</b></span></a>
+    <nav aria-label="Sections">
+      <a href="/">Main stage</a>
+      <a href="#navarasa">Navarasa</a>
+      <a href="#cast">The six</a>
+      <a href="#making">How they're made</a>
+    </nav>
+    <div class="topbar-tools">
+      <button class="pill" type="button" data-sound-toggle aria-pressed="false" aria-label="Sound: music and effects"><i aria-hidden="true">🔇</i> <span>Sound off</span></button>
+      <button class="pill" id="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO: the casting board ============ -->
+    <section class="nf-hero" aria-labelledby="nf-title">
+      <div class="nf-hero-copy">
+        <p class="eyebrow">A CineMachine screen test</p>
+        <p class="nf-hero-hi" lang="hi" aria-hidden="true">नए चेहरे</p>
+        <h1 class="display" id="nf-title">New <span class="hl">Faces</span></h1>
+        <p class="lede">Six strangers are auditioning for the main stage. Each one brings <b>a feeling our main cast doesn't</b>, from a corner of India we haven't filmed yet, in a light of its own.</p>
+        <div class="nf-hero-btns">
+          <a class="btn btn--hot" href="#cast">Meet the six ↓</a>
+          <a class="btn btn--ghost" href="/">← Main stage</a>
+        </div>
+        <p class="nf-locked"><span class="nf-lock" aria-hidden="true"></span>The main cast (Raghu Bhai, Pandit Shastri, Captain Kaala and Coach Simran) is locked on the main stage. These six are kept apart until they earn their place.</p>
+      </div>
+      <ol class="nf-board" id="nf-board" aria-label="The six new faces"></ol>
+    </section>
+
+    <!-- ============ NAVARASA ============ -->
+    <section class="nf-rasa" id="navarasa" aria-labelledby="rasa-title">
+      <div class="section-head section-head--center">
+        <p class="eyebrow">Casting by feeling</p>
+        <h2 class="display" id="rasa-title">Nine rasas. <span class="hl">One cast.</span></h2>
+        <p class="lede">The great Hindi films hand you every flavour in one sitting: laugh, then cry, then cheer. The Natya Shastra named them nine. Our main cast lives mostly in courage and calm, so each new face is cast for a rasa nobody plays yet.</p>
+      </div>
+      <ul class="nf-wheel" id="nf-wheel"></ul>
+    </section>
+
+    <!-- ============ THE SIX ============ -->
+    <section class="nf-cast" id="cast" aria-label="The six screen tests"></section>
+
+    <!-- ============ HOW THEY'RE MADE ============ -->
+    <section class="nf-making" id="making" aria-labelledby="making-title">
+      <div class="section-head">
+        <p class="eyebrow">The method</p>
+        <h2 class="display" id="making-title">How a face <span class="hl">is cast</span></h2>
+        <p class="lede">Built from a frame-by-frame study of the scenes Indian audiences have loved for decades: what the faces do, where the camera stands, how the light changes and how a scene ends.</p>
+      </div>
+      <ol class="nf-steps">
+        <li><b>Rasa first</b><span>Every character owns one feeling. The cast is planned like a meal, so no two feelings sit side by side.</span></li>
+        <li><b>A place and a light</b><span>Six regions, six times of day: golden hour, morning, dawn, fog, noon and lamplight. The light tells you the mood before anyone speaks.</span></li>
+        <li><b>Three faces</b><span>Resting, tender and peak. The tender close-ups are painted over your shoulder, so you are the one being spoken to.</span></li>
+        <li><b>A scene in three beats</b><span>Setup wide, the quiet turn up close, then the peak. Every scene ends on a gesture: a garland, a coin, a raised lathi.</span></li>
+        <li><b>The same engine</b><span>Kirdaar persona cards, live Hinglish dialogue, memory, and directed Gemini voices, using the recipe that made the main cast feel Indian.</span></li>
+      </ol>
+      <p class="nf-sign"><span class="seal" aria-hidden="true">PS</span> Cast, written and directed by <b>Pratyush Singh</b> · paintings by Nano Banana 3, art-directed by Pratyush Singh</p>
+    </section>
+  </main>
+
+  <footer class="nf-foot">
+    <a class="btn btn--ghost" href="/">← Back to the main stage</a>
+    <p class="fine">© <span id="year"></span> CineMachine · the New Faces are original characters by Pratyush Singh, all rights reserved.</p>
+  </footer>
+
+  <!-- ============ SCREEN TEST (scene player) ============ -->
+  <dialog class="cinema nf-cinema" id="cinema" aria-labelledby="cinema-name">
+    <div class="cinema-frame">
+      <div class="cinema-stage" aria-hidden="true">
+        <div class="cinema-cam"></div>
+        <div class="cinema-glow"></div>
+        <div class="cinema-fx"></div>
+        <div class="cinema-grain"></div>
+        <i class="cinema-scratch"></i>
+        <div class="cinema-leak"></div>
+      </div>
+      <canvas class="cinema-optical" aria-hidden="true" width="40" height="300"></canvas>
+      <p class="cinema-card"><span class="cinema-hi" lang="hi"></span><span class="cinema-name" id="cinema-name"></span><span class="st-title"></span></p>
+      <p class="cinema-end" aria-hidden="true"><span lang="hi">समाप्त</span><span>The End</span></p>
+      <p class="cinema-sub" aria-hidden="true"></p>
+      <p class="sr-only cinema-sr"></p>
+      <div class="cinema-bar">
+        <span class="cinema-status" role="status"></span>
+        <span class="cinema-actions">
+          <button type="button" class="btn btn--ghost cinema-again">↺ Play again</button>
+          <button type="button" class="btn btn--hot cinema-close">Close</button>
+        </span>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============ SCREEN-TEST BOOTH (chat) ============ -->
+  <dialog class="nb" id="nf-booth" aria-labelledby="nb-name">
+    <div class="nb-wrap">
+      <aside class="nb-side">
+        <img class="nb-portrait" alt="" width="480" height="648" />
+        <p class="nb-hi" lang="hi" aria-hidden="true"></p>
+        <h2 class="nb-name" id="nb-name"></h2>
+        <p class="nb-meta"></p>
+        <button type="button" class="btn btn--hot nb-scene">▶ Play their scene</button>
+        <div class="nb-memwrap">
+          <p class="nb-label">What they remember about you</p>
+          <ul class="nb-mem"></ul>
+        </div>
+      </aside>
+      <div class="nb-main">
+        <div class="nb-head"><p class="nb-label">Screen-test booth · live</p><button type="button" class="nb-close" aria-label="Close the booth">✕</button></div>
+        <ul class="nb-log" aria-live="polite"></ul>
+        <div class="nb-chips chips"></div>
+        <form class="nb-form">
+          <label class="sr-only" for="nb-input">Say something</label>
+          <input class="nb-input" id="nb-input" autocomplete="off" maxlength="600" placeholder="Say something… Hinglish welcome" />
+          <button class="btn btn--hot" type="submit">Send</button>
+        </form>
+        <p class="nb-err" role="alert"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/src/newfaces.js"></script>
+</body>
+</html>
