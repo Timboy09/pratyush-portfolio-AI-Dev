@@ -2,7 +2,7 @@
 
 **Live AI characters that remember you, talk back and stay in character**, presented like a 1970s Bombay film billboard. A film by Pratyush Singh (developer, designer, applied AI engineer), running on his open-source [Kirdaar](https://github.com/Timboy09/Kirdaar) engine.
 
-**Live:** https://pratyush-portfolio-ai-dev.vercel.app
+**Live:** https://cinemachine.vercel.app
 
 ![Share card](public/og.jpg)
 
