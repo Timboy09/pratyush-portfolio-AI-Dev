@@ -2,6 +2,8 @@
 
 **Developer · Designer · Applied AI Engineer.** A portfolio built like a 1970s Bombay film billboard, with a real AI product running inside it.
 
+**Live:** https://pratyush-portfolio-ai-dev.vercel.app
+
 ![Share card](public/og.png)
 
 ## What's on screen
