@@ -90,27 +90,9 @@ export async function generateJSON({ system, prompt, schema, config }) {
 }
 
 /** Speech: returns { bytes: Uint8Array, mime } — always WAV for the browser. */
-/**
- * The TTS model takes one text prompt. Gluing the delivery note onto the line ("Say this like…: line")
- * made it read the note aloud and "correct" the Hinglish, so the note and the transcript are kept
- * in separate, labelled sections and the model is told to speak only the transcript, verbatim.
- */
-export function ttsPrompt(text, style) {
-  const delivery = String(style || '').replace(/^\s*(say|read|speak)( this| it)?\s*/i, '').replace(/[:.\s]+$/, '');
-  return [
-    "### DIRECTOR'S NOTES (never read these aloud)",
-    delivery && `Delivery: ${delivery}.`,
-    'Language: the transcript may be Hinglish (Hindi written in Roman letters) mixed with English. Pronounce Hindi words as a native Hindi speaker would, with an Indian accent.',
-    'Speak the transcript exactly as written. Do not translate it, explain it, repeat it or add any words.',
-    '',
-    '### TRANSCRIPT',
-    text,
-  ].filter((l) => l !== false && l !== '').join('\n').replace('### TRANSCRIPT', '\n### TRANSCRIPT');
-}
-
 export async function speak({ text, voice, style }) {
   const body = {
-    contents: [{ parts: [{ text: ttsPrompt(text, style) }] }],
+    contents: [{ parts: [{ text: style ? `${style}: ${text}` : text }] }],
     generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
   };
   const { res } = await withFallback(MODELS.tts, (m) => post(m, 'generateContent', body));
