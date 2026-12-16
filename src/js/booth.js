@@ -1,8 +1,11 @@
 // The Live Booth: streaming chat + long-term memory + voice + AI Censor Board.
-import { CHARACTERS } from './characters.js';
+import { CHARACTERS, DEFAULT_SCENE } from './characters.js';
+import { getVoice } from './voice.js';
+import { playScene, initCinema } from './cinema.js';
+import { duck, sfx } from './sound.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-const state = { active: 'bhai', cast: new Map(), busy: false, audio: null };
+const state = { active: 'bhai', cast: new Map(), busy: false, audio: null, lastScene: null };
 
 function initCast() {
   for (const c of CHARACTERS) state.cast.set(c.id, { ...c, messages: [{ role: 'assistant', content: c.opening }], facts: [] });
@@ -36,7 +39,7 @@ function renderTickets() {
       <span class="ticket-text"><b></b><small></small></span>`;
     b.querySelector('b').textContent = c.name;
     b.querySelector('small').textContent = c.tagline || '';
-    b.addEventListener('click', () => select(c.id));
+    b.addEventListener('click', () => { if (c.id !== state.active) sfx.tear(); select(c.id); });
     box.append(b);
   }
 }
@@ -62,11 +65,13 @@ function bubble(msg, idx) {
     li.style.setProperty('--c', c.color);
     const tools = document.createElement('div');
     tools.className = 'msg-tools';
-    tools.innerHTML = `<button type="button" class="tool" data-act="voice" aria-label="Hear ${c.short} say this">🔊 <span>Hear</span></button>
+    tools.innerHTML = `<button type="button" class="tool tool--scene" data-act="scene" aria-label="Play this as a scene: voice and subtitles">🎬 <span>Play scene</span></button>
+      <button type="button" class="tool" data-act="voice" aria-label="Hear ${c.short} say this">🔊 <span>Hear</span></button>
       <button type="button" class="tool" data-act="judge" aria-label="Send this reply to the AI Censor Board">⚖ <span>Censor board</span></button>`;
     tools.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn) return;
+      if (btn.dataset.act === 'scene') scene(idx);
       if (btn.dataset.act === 'voice') voice(btn, idx);
       if (btn.dataset.act === 'judge') judge(btn, idx);
     });
@@ -118,6 +123,7 @@ export function select(id, scroll = false) {
   $('#screen-name').textContent = c.name;
   $('#screen-tag').textContent = c.lang || '';
   $('.screen').style.setProperty('--c', c.color);
+  setWorld(c);
   renderLog(); renderMemory(); renderChips();
   if (scroll) $('#booth').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
@@ -127,6 +133,7 @@ async function send(text) {
   text = text.trim();
   if (!text || state.busy) return;
   const c = state.cast.get(state.active);
+  sfx.tick();
   state.busy = true; toggleBusy(true);
   c.messages.push({ role: 'user', content: text });
   renderLog();
@@ -177,7 +184,7 @@ async function remember(c, user, reply) {
     const res = await fetch('/api/memory', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ user, reply, facts: c.facts }) });
     if (!res.ok) return;
     const { facts } = await res.json();
-    if (facts?.length) { c.facts.push(...facts); c.facts = c.facts.slice(-12); c._newFacts = facts.length; if (c.id === state.active) renderMemory(); }
+    if (facts?.length) { c.facts.push(...facts); c.facts = c.facts.slice(-12); c._newFacts = facts.length; if (c.id === state.active) { renderMemory(); sfx.pen(); } }
   } catch { /* memory is best-effort */ }
 }
 
@@ -185,18 +192,46 @@ async function voice(btn, idx) {
   const c = state.cast.get(state.active);
   if (state.audio) { state.audio.pause(); state.audio = null; }
   const label = btn.querySelector('span');
+  const text = c.messages[idx].content;
   btn.disabled = true; label.textContent = 'Warming up…';
   try {
-    const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...payload(c), text: c.messages[idx].content }) });
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Voice failed');
-    const url = URL.createObjectURL(await res.blob());
+    const url = await getVoice(`${c.id}::${text}`, { ...payload(c), text });
     const audio = new Audio(url);
     state.audio = audio;
     label.textContent = 'Playing…';
-    audio.addEventListener('ended', () => { label.textContent = 'Hear'; URL.revokeObjectURL(url); });
+    duck(true);
+    audio.addEventListener('ended', () => { label.textContent = 'Hear'; duck(false); }, { once: true });
+    audio.addEventListener('pause', () => { if (!audio.ended) { label.textContent = 'Hear'; duck(false); } }, { once: true });
     await audio.play();
   } catch (e) { toast(e.message); label.textContent = 'Hear'; }
   finally { btn.disabled = false; }
+}
+
+/** 🎬 Cinema Mode: the reply as a scene on the character's painted set. */
+function scene(idx) {
+  const c = state.cast.get(state.active);
+  if (state.audio) { state.audio.pause(); state.audio = null; }
+  const text = c.messages[idx].content;
+  state.lastScene = () => playScene(c, text, { ...payload(c), text });
+  state.lastScene();
+}
+
+/* ---------- the painted world behind the booth ---------- */
+function initWorld() {
+  const box = $('#booth-world');
+  const sets = [...CHARACTERS.map((c) => [c.id, c]), ['default', DEFAULT_SCENE]];
+  for (const [id, c] of sets) {
+    const img = document.createElement('img');
+    img.alt = ''; img.decoding = 'async'; img.loading = 'lazy'; img.dataset.world = id;
+    img.src = c.sceneSm; img.srcset = `${c.sceneSm} 1000w, ${c.scene} 2000w`; img.sizes = '100vw';
+    img.style.setProperty('--pos', c.scenePos);
+    box.append(img);
+  }
+}
+
+function setWorld(c) {
+  const id = CHARACTERS.some((x) => x.id === c.id) ? c.id : 'default';
+  document.querySelectorAll('#booth-world img').forEach((img) => img.classList.toggle('on', img.dataset.world === id));
 }
 
 async function judge(btn, idx) {
@@ -232,6 +267,7 @@ function showCertificate(c, reply, d) {
   body.querySelectorAll('.why').forEach((td, i) => { td.textContent = d[keys[i]].why; });
   body.querySelector('.verdict').textContent = `“${d.verdict}”`;
   $('#cert').showModal();
+  setTimeout(() => sfx.stamp(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520);
 }
 
 function toggleBusy(b) {
@@ -264,7 +300,8 @@ function initMic() {
 }
 
 export function initBooth() {
-  initCast(); renderTickets(); select('bhai'); initMic();
+  initWorld(); initCast(); renderTickets(); select('bhai'); initMic();
+  initCinema(() => state.lastScene?.());
   $('#composer').addEventListener('submit', (e) => { e.preventDefault(); const v = $('#msg').value; $('#msg').value = ''; send(v); });
   $('#cert').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 }

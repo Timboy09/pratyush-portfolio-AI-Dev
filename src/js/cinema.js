@@ -1,0 +1,136 @@
+// Cinema Mode: plays any reply as a film scene. Painted set with a slow push-in,
+// letterbox bars, a title card, the character's real voice and word-timed subtitles.
+import { DEFAULT_SCENE } from './characters.js';
+import { getVoice } from './voice.js';
+import { duck, sfx } from './sound.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const READ_RATE = 15; // characters per second when there is no audio to follow
+const SPOKEN_CAP = 500; // the voice endpoint speaks at most this many characters
+
+let run = 0, audio = null, raf = 0, ducking = false, stopProjector = () => {};
+
+/** Words grouped into subtitle lines. *Narration* is shown but carries no speaking time. */
+function cues(text) {
+  const words = [];
+  text.split(/(\*[^*]+\*)/g).forEach((part) => {
+    if (!part.trim()) return;
+    const em = /^\*[^*]+\*$/.test(part);
+    (em ? part.slice(1, -1) : part).split(/\s+/).filter(Boolean).forEach((w) => words.push({ w, em, weight: em ? 0 : w.length + 1 }));
+  });
+  let acc = 0;
+  for (const x of words) { x.at = acc; acc += x.weight; }
+  const lines = [];
+  let cur = [];
+  words.forEach((x, i) => {
+    cur.push(x);
+    const end = /[.!?।…]["'”)]*$/.test(x.w) || (x.em && !words[i + 1]?.em);
+    if ((end && cur.length >= 3) || cur.length >= 9) { lines.push(cur); cur = []; }
+  });
+  if (cur.length) lines.push(cur);
+  return { lines, total: acc };
+}
+
+function renderLine(box, line) {
+  box.textContent = '';
+  line.forEach((x) => {
+    const s = document.createElement('span');
+    s.textContent = `${x.w} `;
+    if (x.em) s.className = 'sub-em';
+    x.el = s;
+    box.append(s);
+  });
+}
+
+function stop() {
+  run++;
+  cancelAnimationFrame(raf);
+  if (audio) { audio.pause(); audio = null; }
+  if (ducking) { duck(false); ducking = false; }
+  stopProjector(); stopProjector = () => {};
+}
+
+/**
+ * @param c character (needs name, titleHi, id; scene fields optional)
+ * @param text the reply to perform
+ * @param body request body for /api/voice
+ */
+export async function playScene(c, text, body) {
+  stop();
+  const id = run;
+  const d = $('#cinema');
+  const set = c.scene ? c : DEFAULT_SCENE;
+  const img = $('.cinema-bg', d);
+  img.src = set.sceneSm; img.srcset = `${set.sceneSm} 1000w, ${set.scene} 2000w`;
+  img.style.objectPosition = set.scenePos;
+  $('.cinema-hi', d).textContent = c.titleHi || '';
+  $('.cinema-name', d).textContent = c.name;
+  $('.cinema-sr', d).textContent = text.replace(/\*/g, '');
+  const sub = $('.cinema-sub', d);
+  sub.textContent = '';
+  const status = $('.cinema-status', d);
+  status.textContent = 'Projector warming up…';
+  d.classList.remove('is-rolling', 'is-ended');
+  d.style.setProperty('--c', c.color || '#e8261b');
+  if (!d.open) d.showModal();
+  d.classList.add('is-open');
+  sfx.clap();
+  setTimeout(() => sfx.whoosh(), 180);
+  stopProjector = sfx.projector(0.05);
+
+  const { lines, total } = cues(text);
+  const voiceP = getVoice(`${c.id}::${text}`, body).catch(() => null);
+  await sleep(reduce() ? 300 : 1700); // title card
+  if (id !== run) return;
+  const url = await voiceP;
+  if (id !== run) return;
+  d.classList.add('is-rolling');
+
+  // One clock for both cases: audio time while it plays, then reading pace for anything left.
+  let secPerUnit = 1 / READ_RATE;
+  let clock;
+  if (url) {
+    audio = new Audio(url);
+    await new Promise((r) => { audio.addEventListener('loadedmetadata', r, { once: true }); audio.addEventListener('error', r, { once: true }); });
+    const spoken = Math.min(total, SPOKEN_CAP);
+    if (Number.isFinite(audio.duration) && audio.duration > 0 && spoken) secPerUnit = audio.duration / spoken;
+    duck(true); ducking = true;
+    let endedAt = 0;
+    audio.addEventListener('ended', () => { endedAt = performance.now(); if (ducking) { duck(false); ducking = false; } });
+    try { await audio.play(); status.textContent = `Now playing · ${c.name}`; } catch { audio = null; }
+    if (audio) clock = () => (endedAt ? audio.duration + (performance.now() - endedAt) / 1000 : audio.currentTime);
+  }
+  if (!clock) {
+    status.textContent = url ? 'Tap to allow sound · subtitles only' : 'Voice unavailable · subtitles only';
+    const t0 = performance.now();
+    clock = () => (performance.now() - t0) / 1000;
+  }
+
+  let li = -1;
+  const lineEnd = (i) => (lines[i + 1] ? lines[i + 1][0].at : total);
+  const tick = () => {
+    if (id !== run) return;
+    const t = clock() / secPerUnit; // in weight units
+    let i = lines.findIndex((_, k) => t < lineEnd(k));
+    if (i === -1) i = lines.length - 1;
+    if (i !== li) { li = i; renderLine(sub, lines[i]); sub.classList.remove('sub-in'); void sub.offsetWidth; sub.classList.add('sub-in'); }
+    lines[i].forEach((x) => x.el.classList.toggle('on', x.at <= t + 0.01));
+    if (clock() >= total * secPerUnit + 1.5 && (!audio || audio.ended)) { // hold the last line briefly
+      d.classList.add('is-ended');
+      status.textContent = 'The End';
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+export function initCinema(replay) {
+  const d = $('#cinema');
+  d.addEventListener('close', () => { stop(); d.classList.remove('is-open', 'is-rolling', 'is-ended'); });
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  $('.cinema-close', d).addEventListener('click', () => d.close());
+  $('.cinema-again', d).addEventListener('click', () => replay?.());
+}

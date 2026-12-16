@@ -12,9 +12,24 @@
   <meta property="og:image" content="https://cinemachine.vercel.app/og.jpg" />
   <meta property="og:url" content="https://cinemachine.vercel.app/" />
   <meta name="twitter:card" content="summary_large_image" />
+  <script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('cm-leader')==='1')document.documentElement.classList.add('no-leader')}catch(e){}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
+  <div class="leader" id="leader" role="dialog" aria-modal="true" aria-labelledby="leader-name">
+    <div class="leader-gate">
+      <p class="leader-kicker">Pratyush Singh presents</p>
+      <p class="leader-name" id="leader-name">CINE<i>MACHINE</i></p>
+      <p class="leader-sub">Live AI characters · painted worlds · an original score</p>
+      <div class="leader-btns">
+        <button class="btn btn--hot" type="button" data-enter="sound">▶ Enter with sound</button>
+        <button class="btn btn--ghost" type="button" data-enter="silent">Enter silently</button>
+      </div>
+      <p class="leader-hint">Best with headphones. You can mute anytime from the top bar.</p>
+    </div>
+    <div class="leader-ring" aria-hidden="true"><span class="leader-num">3</span></div>
+    <p class="leader-title" aria-hidden="true"><small>Now showing</small><b>CINE<i>MACHINE</i></b></p>
+  </div>
   <a class="skip" href="#booth">Skip to the live demo</a>
 
   <header class="topbar">
@@ -24,8 +39,12 @@
       <a href="#booth">Live Booth</a>
       <a href="#machine">The Machine</a>
       <a href="#factory">Factory</a>
-      <a href="#credits">Contact</a>
+      <a href="#finale">Contact</a>
     </nav>
+    <div class="topbar-tools">
+      <button class="pill" type="button" data-sound-toggle aria-pressed="false" aria-label="Sound: music and effects"><i aria-hidden="true">🔇</i> <span>Sound off</span></button>
+      <button class="pill" id="motion-toggle" type="button">Pause motion</button>
+    </div>
   </header>
 
   <main id="top">
@@ -61,8 +80,8 @@
 
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track">
-        <span>HOUSEFULL ✦ 4 CHARACTERS ✦ 1 ENGINE ✦ HINGLISH ✦ LONG-TERM MEMORY ✦ LIVE VOICE ✦ AI CENSOR BOARD ✦ SELF-HOSTABLE ✦ LORA + DPO ✦ </span>
-        <span>HOUSEFULL ✦ 4 CHARACTERS ✦ 1 ENGINE ✦ HINGLISH ✦ LONG-TERM MEMORY ✦ LIVE VOICE ✦ AI CENSOR BOARD ✦ SELF-HOSTABLE ✦ LORA + DPO ✦ </span>
+        <span>HOUSEFULL ✦ 4 CHARACTERS ✦ 1 ENGINE ✦ HINGLISH ✦ LONG-TERM MEMORY ✦ LIVE VOICE ✦ CINEMA MODE ✦ AI CENSOR BOARD ✦ SELF-HOSTABLE ✦ LORA + DPO ✦ </span>
+        <span>HOUSEFULL ✦ 4 CHARACTERS ✦ 1 ENGINE ✦ HINGLISH ✦ LONG-TERM MEMORY ✦ LIVE VOICE ✦ CINEMA MODE ✦ AI CENSOR BOARD ✦ SELF-HOSTABLE ✦ LORA + DPO ✦ </span>
       </div>
     </div>
 
@@ -72,7 +91,7 @@
         <header class="section-head">
           <p class="eyebrow">Feature presentation · Kirdaar</p>
           <h2 id="showing-title" class="display">Four characters.<br /><span class="hl">One engine.</span></h2>
-          <p class="lede">Every character runs on <b>Kirdaar</b>, my open-source character engine: persona cards, three-tier memory, guards, evals, LoRA + DPO fine-tuning and self-hosted serving. Pick a poster to start a live conversation.</p>
+          <p class="lede">Each one is a live AI with a voice, a memory and a world of their own, running on <b>Kirdaar</b>, my open-source character engine. Pick a poster and start talking.</p>
         </header>
         <div class="poster-rail"><ul class="poster-track" id="poster-track" role="list"></ul></div>
       </div>
@@ -87,9 +106,11 @@
       <header class="section-head section-head--center booth-head">
         <p class="eyebrow">Not a mockup · live AI</p>
         <h2 id="booth-title" class="display">The Live <span class="hl">Booth</span></h2>
-        <p class="lede">Real models, streaming in real time. Tell them something about yourself, then watch the memory panel. Press <b>🔊</b> to hear a reply, <b>⚖</b> to send it to the AI Censor Board.</p>
+        <p class="lede">Real models, streaming live. Tell them about yourself and watch the memory panel fill in. Under any reply: <b>🎬</b> plays it as a film scene with voice and subtitles, <b>🔊</b> plays just the voice, <b>⚖</b> sends it to the AI Censor Board.</p>
       </header>
 
+      <div class="booth-stage">
+      <div class="booth-world" id="booth-world" aria-hidden="true"></div>
       <div class="booth-grid">
         <aside class="booth-side">
           <div class="tickets" role="tablist" aria-label="Choose a character" id="tickets"></div>
@@ -115,25 +136,44 @@
           </form>
         </div>
       </div>
+      </div>
+    </section>
+
+    <!-- ============ INTERVAL ============ -->
+    <section class="interval" aria-labelledby="interval-title">
+      <div class="interval-card">
+        <p class="interval-hi" lang="hi" aria-hidden="true">इंटरवल</p>
+        <h2 id="interval-title" class="interval-word">Interval</h2>
+        <p class="interval-line">Grab a cutting chai. After the break: what makes them remember you.</p>
+      </div>
     </section>
 
     <!-- ============ THE MACHINE: engineering scrollytelling ============ -->
     <section id="machine" class="machine" aria-labelledby="machine-title">
+      <div class="machine-hero">
+        <img src="/art/machine-sm.webp" srcset="/art/machine-sm.webp 1000w, /art/machine.webp 2000w" sizes="100vw" width="2000" height="857" loading="lazy" decoding="async"
+             alt="Painting of an old cinema projection room: a cast-iron film projector with two reels throws a dusty beam of light through a port window into the dark." />
+        <div class="machine-beam" aria-hidden="true"></div>
       <header class="section-head">
         <p class="eyebrow">Behind the screen</p>
         <h2 id="machine-title" class="display">The <span class="hl">Machine</span></h2>
-        <p class="lede">The art gets people in; the engineering keeps them there. This is the full stack behind the characters, from the character sheet to the GPU bill. <span class="tag tag--live">LIVE</span> means it runs on this page right now; <span class="tag">REPO</span> means it's in the open-source engine.</p>
+        <p class="lede">The art gets people in; the engineering keeps them there. Here is the full stack behind the characters, from the character sheet to the GPU bill. <span class="tag tag--live">LIVE</span> runs on this page right now; <span class="tag">REPO</span> is in the open-source engine.</p>
       </header>
+      </div>
       <ol class="reel" id="reel"></ol>
     </section>
 
     <!-- ============ FACTORY: generate a character ============ -->
     <section id="factory" class="factory" aria-labelledby="factory-title">
-      <header class="section-head section-head--center">
-        <p class="eyebrow">Your turn, director</p>
-        <h2 id="factory-title" class="display">Character <span class="hl">Factory</span></h2>
-        <p class="lede">One line of idea in; a full character card, a film poster and a voice out. Then take them to the Booth and talk.</p>
-      </header>
+      <div class="factory-stage">
+        <img src="/art/factory-sm.webp" srcset="/art/factory-sm.webp 1000w, /art/factory.webp 2000w" sizes="100vw" width="2000" height="857" loading="lazy" decoding="async"
+             alt="Painting of a Bombay billboard painters' workshop at night: a painter on a ladder starts a giant blank poster canvas with a charcoal sketch of a hooded figure." />
+        <div class="canvas-text">
+          <p class="eyebrow">Your turn, director</p>
+          <h2 id="factory-title" class="canvas-title">Character Factory</h2>
+        </div>
+      </div>
+      <p class="lede factory-lede">Give the painters one line. Out comes a full character: backstory, personality, a film poster and a voice, ready to talk in the Booth.</p>
       <form class="forge" id="forge">
         <label class="sr-only" for="idea">Describe a character in one line</label>
         <input id="idea" maxlength="300" placeholder="a Kolkata tram conductor who is secretly a poet…" required />
@@ -152,24 +192,52 @@
     </section>
   </main>
 
-  <!-- ============ CREDITS ============ -->
+  <!-- ============ END CREDITS + FINALE ============ -->
   <footer id="credits" class="credits" aria-labelledby="credits-title">
     <div class="credits-roll">
-      <h2 id="credits-title" class="display">Credits</h2>
+      <h2 id="credits-title" class="credits-head">End credits</h2>
       <dl>
         <div><dt>Written, designed &amp; engineered by</dt><dd>Pratyush Singh</dd></div>
         <div><dt>Character engine</dt><dd>Kirdaar (open source)</dd></div>
         <div><dt>Dialogue</dt><dd>Gemini 3.1 Flash-Lite</dd></div>
         <div><dt>Voices</dt><dd>Gemini TTS</dd></div>
         <div><dt>Censor board</dt><dd>LLM-as-judge, anchored rubrics</dd></div>
+        <div><dt>Paintings</dt><dd>Nano Banana 3, art-directed by Pratyush Singh</dd></div>
+        <div><dt>Original score</dt><dd>Lyria 3.5</dd></div>
         <div><dt>Art direction</dt><dd>Bombay Poster Noir</dd></div>
+        <div><dt>Shot on location in</dt><dd>Dongri · Varanasi · the Arabian Sea · a muddy kabaddi ground</dd></div>
       </dl>
-      <div class="contact" id="contact-links"></div>
-      <p class="fine">© <span id="year"></span> CineMachine · made by Pratyush Singh. No characters were harmed in the making of this website.</p>
     </div>
+    <section class="finale" id="finale" aria-labelledby="finale-title">
+      <img class="finale-art" src="/art/finale-sm.webp" srcset="/art/finale-sm.webp 1000w, /art/finale.webp 2000w" sizes="100vw" width="2000" height="857" loading="lazy" decoding="async"
+           alt="Painting of an Art Deco single-screen cinema in the Bombay monsoon, its marquee reading CINEMACHINE, a queue of black umbrellas at the ticket window." />
+      <div class="finale-copy">
+        <p class="finale-hi" lang="hi" aria-hidden="true">समाप्त</p>
+        <h2 id="finale-title" class="finale-title">The End</h2>
+        <p class="finale-line">…or the start of something. I build AI characters people come back to: the art, the memory, the voice and the numbers behind them. If that's what you're building, let's talk.</p>
+        <div class="contact" id="contact-links"></div>
+        <a class="finale-top" href="#top">Watch it again ↑</a>
+      </div>
+    </section>
+    <p class="fine">© <span id="year"></span> CineMachine · made by Pratyush Singh. No characters were harmed in the making of this website.</p>
   </footer>
 
-  <button class="motion-toggle" id="motion-toggle" type="button">Pause motion</button>
+  <dialog class="cinema" id="cinema" aria-labelledby="cinema-name">
+    <div class="cinema-frame">
+      <img class="cinema-bg" alt="" decoding="async" />
+      <div class="cinema-fx" aria-hidden="true"></div>
+      <p class="cinema-card"><span class="cinema-hi" lang="hi"></span><span class="cinema-name" id="cinema-name"></span></p>
+      <p class="cinema-sub" aria-hidden="true"></p>
+      <p class="sr-only cinema-sr"></p>
+      <div class="cinema-bar">
+        <span class="cinema-status" role="status"></span>
+        <span class="cinema-actions">
+          <button type="button" class="btn btn--ghost cinema-again">↺ Play again</button>
+          <button type="button" class="btn btn--hot cinema-close">Close</button>
+        </span>
+      </div>
+    </div>
+  </dialog>
 
   <dialog class="cert" id="cert" aria-labelledby="cert-title">
     <form method="dialog" class="cert-inner">

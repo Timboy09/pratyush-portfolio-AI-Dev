@@ -9,12 +9,18 @@ import '@fontsource/jetbrains-mono/600.css';
 import './styles/base.css';
 import './styles/hero.css';
 import './styles/sections.css';
+import './styles/show.css';
 import { motionToggle, parallax, rain, skyline } from './js/hero.js';
 import { renderPosters } from './js/showing.js';
 import { initBooth, select } from './js/booth.js';
 import { renderMachine } from './js/machine.js';
 import { initFactory } from './js/factory.js';
 import { LINKS } from './js/config.js';
+import { leader } from './js/leader.js';
+import { initSound } from './js/sound.js';
+
+initSound();
+leader();
 
 const hero = document.querySelector('.hero');
 skyline(hero.querySelector('.hero-skyline'));
@@ -28,11 +34,14 @@ renderMachine(document.getElementById('reel'));
 initFactory();
 
 const contact = document.getElementById('contact-links');
-const link = (href, label, hot) => `<a class="btn ${hot ? 'btn--hot' : 'btn--ghost'}" href="${href}" target="_blank" rel="noopener">${label}</a>`;
-contact.innerHTML = [
-  LINKS.email && link(`mailto:${LINKS.email}`, 'Email me', true),
-  link(LINKS.linkedin, 'LinkedIn ↗', !LINKS.email),
-  link(LINKS.github, 'GitHub ↗'),
-  link(LINKS.kirdaar, 'Kirdaar repo ↗'),
-].filter(Boolean).join('');
+const link = (href, label) => `<a class="btn btn--ghost" href="${href}" target="_blank" rel="noopener">${label}</a>`;
+// Only real profile URLs are shown (a bare domain means "not set yet").
+const real = (u) => { try { return new URL(u).pathname.replace(/\/$/, '').length > 0; } catch { return false; } };
+const links = [
+  LINKS.email && link(`mailto:${LINKS.email}`, 'Email me'),
+  real(LINKS.linkedin) && link(LINKS.linkedin, 'LinkedIn ↗'),
+  real(LINKS.github) && link(LINKS.github, 'GitHub ↗'),
+  real(LINKS.kirdaar) && link(LINKS.kirdaar, 'Kirdaar on GitHub ↗'),
+].filter(Boolean);
+contact.innerHTML = links.map((l, i) => (i ? l : l.replace('btn--ghost', 'btn--hot'))).join('');
 document.getElementById('year').textContent = new Date().getFullYear();

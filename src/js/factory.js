@@ -1,5 +1,7 @@
 // Character Factory: one line of idea -> persona card + poster (+ optional painted art) -> chat.
 import { addCustom, toast } from './booth.js';
+import { playScene } from './cinema.js';
+import { sfx } from './sound.js';
 
 // Saul-Bass-meets-Bollywood silhouettes, drawn in a 100x100 box.
 const SYMBOLS = {
@@ -40,15 +42,18 @@ export function initFactory() {
     if (!idea) return;
     const btn = e.target.querySelector('button');
     btn.disabled = true;
+    sfx.clap();
     const out = $('#forge-out');
-    out.innerHTML = '<div class="forge-loading"><span class="clapper" aria-hidden="true">🎬</span><br/>Writers\' room in session…</div>';
+    out.innerHTML = '<div class="forge-loading"><span class="clapper" aria-hidden="true">🎬</span><br/>The painters are up the scaffolding…</div>';
+    document.querySelector('.factory-stage')?.classList.add('is-painting');
     try {
       const res = await fetch('/api/forge', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idea }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'The writers walked out. Try again.');
       render(out, data);
+      sfx.brush();
     } catch (err) { out.innerHTML = ''; toast(err.message); }
-    finally { btn.disabled = false; }
+    finally { btn.disabled = false; document.querySelector('.factory-stage')?.classList.remove('is-painting'); }
   });
 }
 
@@ -69,7 +74,7 @@ function render(out, { persona, poster, opening }) {
           <div><dt>Story hooks</dt><dd><ul class="hk"></ul></dd></div>
           <div><dt>Voice</dt><dd class="vc"></dd></div>
         </dl>
-        <div class="actions"><button class="btn btn--hot" type="button" data-go>Chat with them in the Booth</button></div>
+        <div class="actions"><button class="btn btn--hot" type="button" data-go>Chat with them in the Booth</button><button class="btn btn--ghost" type="button" data-scene>🎬 Watch their entrance</button></div>
       </div>
     </article>`;
   const q = (s) => out.querySelector(s);
@@ -82,4 +87,8 @@ function render(out, { persona, poster, opening }) {
   }
   q('.vc').textContent = `${persona.voice} · ${persona.voiceStyle || persona.language}`;
   q('[data-go]').addEventListener('click', () => addCustom({ persona, poster, opening }));
+  q('[data-scene]').addEventListener('click', () => playScene(
+    { id: `forge-${persona.name}`, name: persona.name, titleHi: poster.titleHi, color: poster.primary },
+    opening, { custom: persona, text: opening }));
+  out.querySelector('.forged').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }

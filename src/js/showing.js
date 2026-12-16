@@ -1,5 +1,6 @@
 // "Now Showing": painted posters on a horizontal rail, pinned with CSS scroll-driven animation.
 import { CHARACTERS } from './characters.js';
+import { sfx } from './sound.js';
 
 export function renderPosters(track, onPick) {
   track.innerHTML = '';
@@ -20,7 +21,7 @@ export function renderPosters(track, onPick) {
         <p class="poster-meta">${c.tagline} · <span>${c.lang}</span></p>
         <button class="btn btn--hot poster-cta" type="button" data-id="${c.id}">Talk to ${c.short}</button>
       </div>`;
-    li.querySelector('button').addEventListener('click', () => onPick(c.id));
+    li.querySelector('button').addEventListener('click', () => { sfx.tear(); onPick(c.id); });
     // pointer tilt (mouse only, respects pause)
     li.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || document.documentElement.classList.contains('motion-paused')) return;

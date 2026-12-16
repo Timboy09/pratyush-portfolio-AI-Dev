@@ -114,12 +114,5 @@ button, input { font: inherit; color: inherit; }
 }
 @keyframes buzz { 0%, 91%, 95%, 100% { opacity: 1; } 92% { opacity: .78; } 94% { opacity: .9; } }
 
-/* Pause control (WCAG 2.2.2) */
-.motion-toggle {
-  position: fixed; left: 1rem; bottom: 1rem; z-index: 85;
-  padding: .5rem .8rem; border-radius: 999px; border: 1px solid var(--paper-dim);
-  background: rgb(11 9 18 / .75); backdrop-filter: blur(6px);
-  font: 500 .72rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
-}
 main { overflow-x: clip; } /* the tilted ticker bleeds past the edges on purpose */
 html.motion-paused *, html.motion-paused *::before, html.motion-paused *::after { animation-play-state: paused !important; }

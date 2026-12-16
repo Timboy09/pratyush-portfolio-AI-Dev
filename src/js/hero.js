@@ -90,7 +90,8 @@ export function parallax(root) {
 export function motionToggle(button, onChange) {
   const apply = () => {
     document.documentElement.classList.toggle('motion-paused', motion.paused);
-    button.textContent = motion.paused ? 'Play motion' : 'Pause motion';
+    button.innerHTML = `<i aria-hidden="true">${motion.paused ? '▶' : '❚❚'}</i> <span>${motion.paused ? 'Play motion' : 'Pause motion'}</span>`;
+    button.setAttribute('aria-label', motion.paused ? 'Play motion' : 'Pause motion');
     onChange?.();
   };
   button.addEventListener('click', () => { motion.paused = !motion.paused; apply(); });
