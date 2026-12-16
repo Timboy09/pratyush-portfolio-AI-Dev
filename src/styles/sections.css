@@ -227,6 +227,9 @@
   .screen { height: 70svh; min-height: 480px; }
   .motion-toggle { bottom: .6rem; left: .6rem; padding: .4rem .6rem; font-size: .62rem; }
 }
+@media (max-width: 760px) { /* clear of the hero billing: sit in the empty right side of the topbar */
+  .motion-toggle { top: .9rem; bottom: auto; left: auto; right: var(--pad); }
+}
 .booth-grid > *, .screen, .tickets { min-width: 0; }
 .screen-head { flex-wrap: wrap; }
 @media (max-width: 560px) { .composer .btn { padding-inline: 1rem; } .screen-who small { display: none; } }

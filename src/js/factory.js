@@ -59,7 +59,7 @@ function render(out, { persona, poster, opening }) {
         <div class="halo" aria-hidden="true"></div>
         <svg class="sym" viewBox="0 0 100 100" fill="#0b0912" style="color:#0b0912" aria-hidden="true">${SYMBOLS[poster.symbol] || SYMBOLS.moon}</svg>
         <p class="hi" lang="hi"></p><p class="ti"></p><p class="li"></p>
-        <p class="cr">A KIRDAAR ORIGINAL · CHARACTER BY YOU · ENGINEERED BY PRATYUSH SINGH</p>
+        <p class="cr">A CINEMACHINE ORIGINAL · CHARACTER BY YOU · POWERED BY KIRDAAR</p>
       </div>
       <div class="card">
         <h3></h3><p class="tl"></p>

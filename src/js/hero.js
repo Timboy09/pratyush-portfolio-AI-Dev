@@ -41,7 +41,7 @@ export function skyline(svg) {
   }
   svg.innerHTML = `
     <defs><linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0f33"/><stop offset="1" stop-color="#14091a"/></linearGradient></defs>
-    <path d="${far.join('')}" fill="url(#haze)" opacity=".85"/>
+    <path d="${far.join('')}" fill="url(#haze)"/>
     <path d="${near.join('')}" fill="#07050b"/>
     <g fill="#ffb21a" opacity=".85">${windows.join('')}</g>
     <rect x="0" y="${H - 6}" width="${W}" height="6" fill="#07050b"/>`;
