@@ -1,0 +1,62 @@
+// Painted loops (Veo 3.1, first frame = last frame, so they wrap without a cut).
+// Each <video data-loop="name"> sits over a still of the very same first frame and fades in once playing.
+// Videos load lazily, play only while on screen, and never play for reduced motion, data saver or paused motion.
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const small = matchMedia('(max-width: 760px)');
+const saveData = () => navigator.connection?.saveData === true;
+const paused = () => document.documentElement.classList.contains('motion-paused');
+export const loopsAllowed = () => !reduce.matches && !saveData() && !paused();
+
+// H.264 where it decodes (Safari, Chrome, Edge, Firefox); VP9 WebM for Chromium builds without H.264
+const probe = document.createElement('video');
+const ext = probe.canPlayType('video/mp4; codecs="avc1.640028"') ? 'mp4' : 'webm';
+export const loopSrc = (name) => `/loops/${name}${small.matches ? '-sm' : ''}.${ext}`;
+
+const onScreen = new Set();
+let io;
+
+/** Prepare a muted, inline, looping video element for a painted loop. */
+export function primeLoop(v, name) {
+  v.muted = true; v.loop = true; v.playsInline = true;
+  v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+  v.preload = 'none';
+  v.disablePictureInPicture = true;
+  v.setAttribute('aria-hidden', 'true');
+  v.dataset.loop = name;
+  if (!v.dataset.primed) {
+    v.dataset.primed = '1';
+    v.addEventListener('playing', () => v.classList.add('is-live'));
+  }
+}
+
+/** Start a loop if it is allowed (and, unless forced, on screen). */
+export function playLoop(v, force = false) {
+  if (!loopsAllowed() || (!force && !onScreen.has(v))) return;
+  if (v.dataset.loopActive === '0') return;
+  const want = new URL(loopSrc(v.dataset.loop), location.href).href;
+  if (v.src !== want) v.src = want;
+  v.play().catch(() => {});
+}
+
+export function stopLoop(v) { if (!v.paused) v.pause(); }
+
+export function initLoops(root = document) {
+  if (!io) {
+    io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) { onScreen.add(e.target); playLoop(e.target); }
+        else { onScreen.delete(e.target); stopLoop(e.target); }
+      }
+    }, { rootMargin: '200px 0px' });
+    // pause / resume with the site's motion toggle
+    new MutationObserver(() => document.querySelectorAll('video[data-loop]').forEach((v) => (paused() ? stopLoop(v) : playLoop(v))))
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
+  root.querySelectorAll('video[data-loop]').forEach((v) => {
+    if (v.dataset.observed) return;
+    v.dataset.observed = '1';
+    primeLoop(v, v.dataset.loop);
+    io.observe(v);
+  });
+}

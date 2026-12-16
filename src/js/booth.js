@@ -3,6 +3,7 @@ import { CHARACTERS, DEFAULT_SCENE } from './characters.js';
 import { getVoice } from './voice.js';
 import { playScene, initCinema } from './cinema.js';
 import { duck, sfx } from './sound.js';
+import { primeLoop, playLoop, stopLoop, initLoops } from './loops.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const state = { active: 'bhai', cast: new Map(), busy: false, audio: null, lastScene: null };
@@ -216,22 +217,42 @@ function scene(idx) {
   state.lastScene();
 }
 
-/* ---------- the painted world behind the booth ---------- */
+/* ---------- the painted world behind the booth: a living loop per character ---------- */
 function initWorld() {
   const box = $('#booth-world');
   const sets = [...CHARACTERS.map((c) => [c.id, c]), ['default', DEFAULT_SCENE]];
   for (const [id, c] of sets) {
+    const world = document.createElement('div');
+    world.className = 'world'; world.dataset.world = id;
     const img = document.createElement('img');
-    img.alt = ''; img.decoding = 'async'; img.loading = 'lazy'; img.dataset.world = id;
-    img.src = c.sceneSm; img.srcset = `${c.sceneSm} 1000w, ${c.scene} 2000w`; img.sizes = '100vw';
-    img.style.setProperty('--pos', c.scenePos);
-    box.append(img);
+    img.alt = ''; img.decoding = 'async'; img.loading = 'lazy';
+    if (c.loop) {
+      img.src = `/loops/${c.loop}.webp`;
+      world.style.setProperty('--pos', c.loopPos);
+      const v = document.createElement('video');
+      primeLoop(v, c.loop);
+      v.dataset.loopActive = '0';
+      world.append(img, v);
+    } else {
+      img.src = c.sceneSm; img.srcset = `${c.sceneSm} 1000w, ${c.scene} 2000w`; img.sizes = '100vw';
+      world.style.setProperty('--pos', c.scenePos);
+      world.append(img);
+    }
+    box.append(world);
   }
+  initLoops(box);
 }
 
 function setWorld(c) {
   const id = CHARACTERS.some((x) => x.id === c.id) ? c.id : 'default';
-  document.querySelectorAll('#booth-world img').forEach((img) => img.classList.toggle('on', img.dataset.world === id));
+  document.querySelectorAll('#booth-world .world').forEach((w) => {
+    const on = w.dataset.world === id;
+    w.classList.toggle('on', on);
+    const v = w.querySelector('video');
+    if (!v) return;
+    v.dataset.loopActive = on ? '1' : '0';
+    if (on) playLoop(v); else stopLoop(v);
+  });
 }
 
 async function judge(btn, idx) {

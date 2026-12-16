@@ -13,7 +13,10 @@ import './styles/show.css';
 import { motionToggle, parallax, rain, skyline } from './js/hero.js';
 import { renderPosters } from './js/showing.js';
 import { initBooth, select } from './js/booth.js';
-import { renderMachine } from './js/machine.js';
+import { renderMachine, initCompare } from './js/machine.js';
+import { initLiving } from './js/living.js';
+import { initLoops } from './js/loops.js';
+import { timecode } from './js/timecode.js';
 import { initFactory } from './js/factory.js';
 import { LINKS } from './js/config.js';
 import { leader } from './js/leader.js';
@@ -30,8 +33,13 @@ motionToggle(document.getElementById('motion-toggle'), () => rainFx.sync());
 
 renderPosters(document.getElementById('poster-track'), (id) => select(id, true));
 initBooth();
-renderMachine(document.getElementById('reel'));
+const reel = document.getElementById('reel');
+renderMachine(reel);
+initCompare(reel);
 initFactory();
+initLiving();
+initLoops();
+timecode();
 
 const contact = document.getElementById('contact-links');
 const link = (href, label) => `<a class="btn btn--ghost" href="${href}" target="_blank" rel="noopener">${label}</a>`;

@@ -101,6 +101,7 @@
     <section id="booth" class="booth" aria-labelledby="booth-title">
       <div class="booth-billboard">
         <img src="/art/ensemble.webp" srcset="/art/ensemble-sm.webp 1000w, /art/ensemble.webp 2000w" sizes="100vw" width="2000" height="857" loading="lazy" decoding="async"
+             data-depth="/depth/ensemble.webp" data-focus=".45" data-strength=".022"
              alt="Painted billboard of the full cast: Raghu Bhai with chai, Pandit Shastri with a kundli, Captain Kaala on his dhow and Coach Simran with a stopwatch, over a rainy Bombay street." />
       </div>
       <header class="section-head section-head--center booth-head">
@@ -151,9 +152,11 @@
     <!-- ============ THE MACHINE: engineering scrollytelling ============ -->
     <section id="machine" class="machine" aria-labelledby="machine-title">
       <div class="machine-hero">
-        <img src="/art/machine-sm.webp" srcset="/art/machine-sm.webp 1000w, /art/machine.webp 2000w" sizes="100vw" width="2000" height="857" loading="lazy" decoding="async"
-             alt="Painting of an old cinema projection room: a cast-iron film projector with two reels throws a dusty beam of light through a port window into the dark." />
-        <div class="machine-beam" aria-hidden="true"></div>
+        <div class="machine-art">
+          <img src="/loops/machine.webp" width="1280" height="720" loading="lazy" decoding="async"
+               alt="Painting of an old cinema projection room: a cast-iron film projector with two reels throws a dusty beam of light through a port window into the dark." />
+          <video data-loop="machine" aria-hidden="true" muted loop playsinline preload="none"></video>
+        </div>
       <header class="section-head">
         <p class="eyebrow">Behind the screen</p>
         <h2 id="machine-title" class="display">The <span class="hl">Machine</span></h2>
@@ -167,6 +170,7 @@
     <section id="factory" class="factory" aria-labelledby="factory-title">
       <div class="factory-stage">
         <img src="/art/factory-sm.webp" srcset="/art/factory-sm.webp 1000w, /art/factory.webp 2000w" sizes="100vw" width="2000" height="857" loading="lazy" decoding="async"
+             data-depth="/depth/factory.webp" data-focus=".24" data-strength=".018"
              alt="Painting of a Bombay billboard painters' workshop at night: a painter on a ladder starts a giant blank poster canvas with a charcoal sketch of a hooded figure." />
         <div class="canvas-text">
           <p class="eyebrow">Your turn, director</p>
@@ -203,14 +207,19 @@
         <div><dt>Voices</dt><dd>Gemini TTS</dd></div>
         <div><dt>Censor board</dt><dd>LLM-as-judge, anchored rubrics</dd></div>
         <div><dt>Paintings</dt><dd>Nano Banana 3, art-directed by Pratyush Singh</dd></div>
+        <div><dt>Motion</dt><dd>Veo 3.1 painted loops</dd></div>
+        <div><dt>Depth &amp; parallax</dt><dd>Depth Anything V2 · WebGL</dd></div>
         <div><dt>Original score</dt><dd>Lyria 3.5</dd></div>
         <div><dt>Art direction</dt><dd>Bombay Poster Noir</dd></div>
         <div><dt>Shot on location in</dt><dd>Dongri · Varanasi · the Arabian Sea · a muddy kabaddi ground</dd></div>
       </dl>
     </div>
     <section class="finale" id="finale" aria-labelledby="finale-title">
-      <img class="finale-art" src="/art/finale-sm.webp" srcset="/art/finale-sm.webp 1000w, /art/finale.webp 2000w" sizes="100vw" width="2000" height="857" loading="lazy" decoding="async"
-           alt="Painting of an Art Deco single-screen cinema in the Bombay monsoon, its marquee reading CINEMACHINE, a queue of black umbrellas at the ticket window." />
+      <div class="finale-media">
+        <img class="finale-art" src="/loops/finale.webp" width="1280" height="720" loading="lazy" decoding="async"
+             alt="Painting of an Art Deco single-screen cinema in the Bombay monsoon, its marquee reading CINEMACHINE, a queue of black umbrellas at the ticket window." />
+        <video class="finale-art" data-loop="finale" aria-hidden="true" muted loop playsinline preload="none"></video>
+      </div>
       <div class="finale-copy">
         <p class="finale-hi" lang="hi" aria-hidden="true">समाप्त</p>
         <h2 id="finale-title" class="finale-title">The End</h2>
@@ -225,6 +234,7 @@
   <dialog class="cinema" id="cinema" aria-labelledby="cinema-name">
     <div class="cinema-frame">
       <img class="cinema-bg" alt="" decoding="async" />
+      <video class="cinema-bg cinema-loop" aria-hidden="true" muted loop playsinline preload="none"></video>
       <div class="cinema-fx" aria-hidden="true"></div>
       <p class="cinema-card"><span class="cinema-hi" lang="hi"></span><span class="cinema-name" id="cinema-name"></span></p>
       <p class="cinema-sub" aria-hidden="true"></p>

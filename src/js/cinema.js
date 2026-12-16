@@ -3,6 +3,7 @@
 import { DEFAULT_SCENE } from './characters.js';
 import { getVoice } from './voice.js';
 import { duck, sfx } from './sound.js';
+import { primeLoop, playLoop, stopLoop } from './loops.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -50,6 +51,8 @@ function stop() {
   if (audio) { audio.pause(); audio = null; }
   if (ducking) { duck(false); ducking = false; }
   stopProjector(); stopProjector = () => {};
+  const v = document.querySelector('#cinema .cinema-loop');
+  if (v) { stopLoop(v); v.classList.remove('is-live'); }
 }
 
 /**
@@ -63,8 +66,18 @@ export async function playScene(c, text, body) {
   const d = $('#cinema');
   const set = c.scene ? c : DEFAULT_SCENE;
   const img = $('.cinema-bg', d);
-  img.src = set.sceneSm; img.srcset = `${set.sceneSm} 1000w, ${set.scene} 2000w`;
-  img.style.objectPosition = set.scenePos;
+  const loop = $('.cinema-loop', d);
+  if (set.loop) {
+    // the still is the loop's own first frame, so the cross-fade into motion is invisible
+    img.removeAttribute('srcset'); img.src = `/loops/${set.loop}.webp`;
+    img.style.objectPosition = loop.style.objectPosition = set.loopPos;
+    primeLoop(loop, set.loop);
+    loop.dataset.loopActive = '1';
+  } else {
+    img.src = set.sceneSm; img.srcset = `${set.sceneSm} 1000w, ${set.scene} 2000w`;
+    img.style.objectPosition = set.scenePos;
+    loop.dataset.loopActive = '0';
+  }
   $('.cinema-hi', d).textContent = c.titleHi || '';
   $('.cinema-name', d).textContent = c.name;
   $('.cinema-sr', d).textContent = text.replace(/\*/g, '');
@@ -76,6 +89,7 @@ export async function playScene(c, text, body) {
   d.style.setProperty('--c', c.color || '#e8261b');
   if (!d.open) d.showModal();
   d.classList.add('is-open');
+  if (set.loop) playLoop(loop, true);
   sfx.clap();
   setTimeout(() => sfx.whoosh(), 180);
   stopProjector = sfx.projector(0.05);

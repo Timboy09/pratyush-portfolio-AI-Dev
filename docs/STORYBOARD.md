@@ -39,6 +39,37 @@ The finale is the only image with text in it, because the marquee is the joke. E
 
 **Spend for act two:** 7 images ≈ 17.4 credits + 4.4 credits for the score.
 
+## Act three: living paintings
+The paintings now move, in two ways.
+
+**1. Painted loops (Veo 3.1 Lite, 8 s, 1080p, no audio).** Each loop uses the same painting as its first and last frame, so it wraps with no visible cut. Each painting was first cropped to 16:9 around the character. The prompts lock the camera and keep the motion small: steam, rain, lamp flicker, a blink, a sip. Encoded to H.264 (1280 and 720 wide) with VP9 WebM fallbacks; a still of the first frame sits underneath, so the cross-fade into motion is invisible.
+
+| Loop | Used in | Ekly generation |
+|---|---|---|
+| `public/loops/bhai.*` | Booth world, Cinema Mode, depth demo | 162dda2d-d727-45ef-bc48-3a7e8874bf06 |
+| `public/loops/pandit.*` | Booth world, Cinema Mode | 65cfbbeb-16ed-4c04-afb8-8554d2da4ba5 |
+| `public/loops/kaala.*` | Booth world, Cinema Mode | c106d283-5bd2-419e-ad08-3a4e0ea091da |
+| `public/loops/coach.*` | Booth world, Cinema Mode | 87aac414-4a3f-4f12-9fda-c9db54006c9d |
+| `public/loops/machine.*` | The Machine header | bc4d13fa-8449-4eb6-9dc5-194de725c425 |
+| `public/loops/finale.*` | The End | 983c442c-ccfe-456c-96c5-47069cf8d703 |
+
+**2. Depth parallax (Depth Anything V2 small, ONNX, run offline).** Every still painting has a grayscale depth map in `public/depth/` (near = white, 4–10 KB each). `src/js/living.js` runs one shared WebGL context. For each visible painting it solves `q = uv + off · (depth(q) − focus)` by fixed-point iteration, so foreground edges don't smear. It then copies the result into that painting's own canvas. `data-focus` sets the plane that stays still; on the Factory it is the blank canvas, so the HTML lettering stays painted on.
+
+### The Machine, frame by frame (4:3, 1K)
+| Frame | Stage | Ekly generation |
+|---|---|---|
+| `01-persona` | Persona cards: a screenwriter's desk and corkboard | 9e501ac3-501c-4e2b-8362-7daa032b7a7c |
+| `02-memory` | Three-tier memory: the film archive | a46a7ee7-9776-47e0-b352-b323a0b1a0d7 |
+| `03-stream` | Streaming + guards: film racing through the gate | a925a7cf-cf72-4bdb-9e9f-cf7d4da64b1e |
+| `04-censor` | Evals: the censor board | 44ee9bbf-7f8a-45a4-acc6-a1f1d25a85e4 |
+| `05-rehearsal` | Synthetic data → SFT: the rehearsal room | 07a3aeb5-3ffa-4da3-94c6-508321d32bc6 |
+| `06-editor` | On-policy DPO: the editor comparing two takes | f442e930-34b1-4401-b868-11c972664acd |
+| `07-booths` | Self-hosted serving: a row of projectors, one booth | e1d31612-ca70-4424-abed-7eeb7879bfeb |
+| `08-boxoffice` | Engagement metrics + A/B: the box office | 22f8789e-2bcd-4f2b-9a72-684d86a1ee38 |
+| `09-dubbing` | Voice: the dubbing studio | b1a52ebd-c135-40b1-8c16-498af7d40793 |
+
+**Spend for act three:** 6 loops × 11 = 66 credits, plus 9 frames × 1.73 ≈ 15.6 credits, so **81.6 credits** in total. Depth estimation ran locally at no cost.
+
 ## Next frames worth generating
 - A painted portrait for each Factory character (the `/api/poster` endpoint is ready; set `ENABLE_IMAGES=1` once your Gemini project has billing)
 - A 5-second looping "rain on the billboard" video for the hero (Ekly video models), as a poster-frame-first enhancement

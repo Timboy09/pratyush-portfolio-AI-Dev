@@ -9,11 +9,13 @@
 ## What's on screen
 | Section | What it shows | Live? |
 |---|---|---|
+| **Opening** | Sound gate (enter with sound or silently), 3·2·1 film leader, original Lyria score + synthesised SFX | – |
 | **Hero billboard** | Hand-lettered poster type, procedural Bombay skyline, canvas rain, neon, parallax | – |
-| **Now Showing** | 4 painted character posters (Nano Banana 3) on a scroll-pinned rail | – |
-| **Live Booth** | Streaming chat with the Kirdaar characters, first-token telemetry, tier-3 **memory** panel, 🔊 **voice** per character, 🎙 speech input | ✅ |
+| **Now Showing** | 4 painted posters on a scroll-pinned rail, each a **living painting**: WebGL depth parallax from a Depth Anything V2 map | – |
+| **Live Booth** | The character's world loops behind the glass (Veo 3.1). Streaming chat with the Kirdaar characters, first-token telemetry, tier-3 **memory** panel, 🔊 **voice** per character, 🎙 speech input | ✅ |
+| **Cinema Mode** | 🎬 on any reply: letterboxed scene over the character's living loop, title card, voice and word-timed subtitles | ✅ |
 | **Censor Board** | Any reply → LLM-as-judge with anchored rubrics → a film-censor certificate | ✅ |
-| **The Machine** | The engineering stack: persona cards → memory → guards → evals → SFT → DPO → vLLM → metrics → voice | – |
+| **The Machine** | A film strip of 10 painted frames, one per layer: persona cards → memory → guards → evals → SFT → DPO → vLLM → metrics → voice → living paintings (with a painting/depth wipe) | – |
 | **Character Factory** | One line of idea → persona card + generated poster + voice → chat with them | ✅ |
 
 ## Stack
@@ -21,9 +23,10 @@
 - **Backend:** Vercel Functions (`/api/*`, Web `Request`/`Response`), Gemini 3.1 Flash-Lite (chat and JSON), Gemini TTS, model fallback chains, per-IP rate limits
 - **Engine:** prompts and rubrics ported from [Kirdaar](https://github.com/Timboy09/Kirdaar), my open-source character engine
 - **Art:** Nano Banana 3 via Ekly, one locked style prompt, reference-image consistency (see `docs/STORYBOARD.md`)
+- **Living paintings:** Depth Anything V2 (ONNX, run offline) → depth maps; one shared WebGL renderer does inverse-parallax mapping for every painting; Veo 3.1 loops with first frame = last frame, H.264 + VP9, lazy and on-screen only
 
 ## Accessibility and performance
-Pause-motion control (WCAG 2.2.2), `prefers-reduced-motion` respected, no flashing above 3 per second, keyboard-operable, `aria-live` chat log, model output rendered as text only (never as HTML), lazy-loaded responsive WebP art, about 12 KB of gzipped JS.
+Pause-motion control (WCAG 2.2.2), `prefers-reduced-motion` respected, no flashing above 3 per second, keyboard-operable, `aria-live` chat log, model output rendered as text only (never as HTML), lazy-loaded responsive WebP art, about 20 KB of gzipped JS. Depth maps are 4–10 KB each. Videos load only when on screen and never for reduced motion, data saver or paused motion; those visitors get the still painting.
 
 ## Run it
 See [`docs/DEPLOY.md`](docs/DEPLOY.md). The method behind the design is in [`docs/VIDEO_ANALYSIS.md`](docs/VIDEO_ANALYSIS.md).
