@@ -4,7 +4,7 @@ const BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 export const MODELS = {
   chat: (process.env.CHAT_MODELS || 'gemini-3.1-flash-lite,gemini-3.5-flash').split(','),
-  tts: (process.env.TTS_MODELS || 'gemini-3.8-flash-lite-tts,gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts').split(','),
+  tts: (process.env.TTS_MODELS || 'gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts,gemini-3.8-flash-lite-tts').split(','),
   image: (process.env.IMAGE_MODELS || 'gemini-nano-banana-3').split(','),
 };
 
@@ -90,12 +90,20 @@ export async function generateJSON({ system, prompt, schema, config }) {
 }
 
 /** Speech: returns { bytes: Uint8Array, mime } — always WAV for the browser. */
+// The 3.1 / 2.5 voices take "style: line" and perform it. The 3.8 Lite voice, kept only as a last
+// resort, reads that note aloud, so it gets the note and the line as separate labelled sections.
+function prompt(model, text, style) {
+  if (!style) return text;
+  if (!/3\.8/.test(model)) return `${style}: ${text}`;
+  return `### DIRECTOR'S NOTES (never read aloud)\n${style}.\nSpeak the transcript exactly as written, in natural Hinglish. Do not translate or add words.\n\n### TRANSCRIPT\n${text}`;
+}
+
 export async function speak({ text, voice, style }) {
-  const body = {
-    contents: [{ parts: [{ text: style ? `${style}: ${text}` : text }] }],
+  const body = (m) => ({
+    contents: [{ parts: [{ text: prompt(m, text, style) }] }],
     generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
-  };
-  const { res } = await withFallback(MODELS.tts, (m) => post(m, 'generateContent', body));
+  });
+  const { res } = await withFallback(MODELS.tts, (m) => post(m, 'generateContent', body(m)));
   const data = await res.json();
   const inline = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData;
   if (!inline) throw new HttpError(502, 'No audio returned');
