@@ -1,0 +1,270 @@
+// The Live Booth: streaming chat + long-term memory + voice + AI Censor Board.
+import { CHARACTERS } from './characters.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const state = { active: 'bhai', cast: new Map(), busy: false, audio: null };
+
+function initCast() {
+  for (const c of CHARACTERS) state.cast.set(c.id, { ...c, messages: [{ role: 'assistant', content: c.opening }], facts: [] });
+}
+
+/** Add a character forged in the Factory. */
+export function addCustom({ persona, poster, opening }) {
+  const id = `custom-${Date.now().toString(36)}`;
+  state.cast.set(id, {
+    id, custom: persona, name: persona.name, short: persona.name.split(' ')[0], titleHi: poster.titleHi, title: poster.title,
+    tagline: persona.tagline, lang: persona.language, color: poster.primary, accent: poster.accent,
+    opening, chips: ['Tell me about yourself', 'What happened next?', 'Mera din kharab tha aaj'],
+    messages: [{ role: 'assistant', content: opening }], facts: [],
+  });
+  renderTickets();
+  select(id, true);
+}
+
+const payload = (c) => (c.custom ? { custom: c.custom } : { persona: c.id });
+
+/* ---------- rendering ---------- */
+function renderTickets() {
+  const box = $('#tickets');
+  box.innerHTML = '';
+  for (const c of state.cast.values()) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.role = 'tab'; b.className = 'ticket'; b.dataset.id = c.id;
+    b.setAttribute('aria-selected', String(c.id === state.active));
+    b.style.setProperty('--c', c.color);
+    b.innerHTML = `${c.imgSm ? `<img src="${c.imgSm}" alt="" width="48" height="64" loading="lazy" />` : `<span class="ticket-blank" aria-hidden="true">${(c.titleHi || c.name).slice(0, 2)}</span>`}
+      <span class="ticket-text"><b></b><small></small></span>`;
+    b.querySelector('b').textContent = c.name;
+    b.querySelector('small').textContent = c.tagline || '';
+    b.addEventListener('click', () => select(c.id));
+    box.append(b);
+  }
+}
+
+function richText(el, text) {
+  // *narration* becomes <em>; everything else is plain text (never innerHTML from the model)
+  el.textContent = '';
+  text.split(/(\*[^*]+\*)/g).forEach((part) => {
+    if (!part) return;
+    if (/^\*[^*]+\*$/.test(part)) { const em = document.createElement('em'); em.textContent = part.slice(1, -1); el.append(em); }
+    else el.append(document.createTextNode(part));
+  });
+}
+
+function bubble(msg, idx) {
+  const c = state.cast.get(state.active);
+  const li = document.createElement('li');
+  li.className = `msg msg--${msg.role === 'assistant' ? 'char' : 'user'}`;
+  const p = document.createElement('p');
+  richText(p, msg.content);
+  li.append(p);
+  if (msg.role === 'assistant') {
+    li.style.setProperty('--c', c.color);
+    const tools = document.createElement('div');
+    tools.className = 'msg-tools';
+    tools.innerHTML = `<button type="button" class="tool" data-act="voice" aria-label="Hear ${c.short} say this">🔊 <span>Hear</span></button>
+      <button type="button" class="tool" data-act="judge" aria-label="Send this reply to the AI Censor Board">⚖ <span>Censor board</span></button>`;
+    tools.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.act === 'voice') voice(btn, idx);
+      if (btn.dataset.act === 'judge') judge(btn, idx);
+    });
+    li.append(tools);
+  }
+  return li;
+}
+
+function renderLog() {
+  const c = state.cast.get(state.active);
+  const log = $('#log');
+  log.innerHTML = '';
+  c.messages.forEach((m, i) => log.append(bubble(m, i)));
+  log.scrollTop = log.scrollHeight;
+}
+
+function renderMemory() {
+  const c = state.cast.get(state.active);
+  $('#memory-who').textContent = c.name;
+  const list = $('#memory-list');
+  list.innerHTML = '';
+  if (!c.facts.length) { list.innerHTML = '<li class="memory-empty">Nothing yet. Tell them your name, your city, what\'s worrying you…</li>'; return; }
+  c.facts.forEach((f, i) => {
+    const li = document.createElement('li');
+    li.textContent = f;
+    if (i >= c.facts.length - (c._newFacts || 0)) li.classList.add('memory-new');
+    list.append(li);
+  });
+  c._newFacts = 0;
+}
+
+function renderChips() {
+  const c = state.cast.get(state.active);
+  const box = $('#chips');
+  box.innerHTML = '';
+  for (const t of c.chips || []) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = t;
+    b.addEventListener('click', () => send(t));
+    box.append(b);
+  }
+}
+
+export function select(id, scroll = false) {
+  if (!state.cast.has(id) || state.busy) return;
+  state.active = id;
+  const c = state.cast.get(id);
+  document.querySelectorAll('.ticket').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.id === id)));
+  $('#screen-name').textContent = c.name;
+  $('#screen-tag').textContent = c.lang || '';
+  $('.screen').style.setProperty('--c', c.color);
+  renderLog(); renderMemory(); renderChips();
+  if (scroll) $('#booth').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+/* ---------- actions ---------- */
+async function send(text) {
+  text = text.trim();
+  if (!text || state.busy) return;
+  const c = state.cast.get(state.active);
+  state.busy = true; toggleBusy(true);
+  c.messages.push({ role: 'user', content: text });
+  renderLog();
+
+  const log = $('#log');
+  const li = document.createElement('li');
+  li.className = 'msg msg--char msg--typing'; li.style.setProperty('--c', c.color);
+  const p = document.createElement('p'); p.innerHTML = '<span class="typing" aria-label="typing"><i></i><i></i><i></i></span>';
+  li.append(p); log.append(li); log.scrollTop = log.scrollHeight;
+
+  const t0 = performance.now();
+  let reply = '', first = 0;
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...payload(c), messages: c.messages.slice(-16), memory: c.facts }),
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Error ${res.status}`);
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (!first) { first = performance.now() - t0; $('#tm-ttft').textContent = `first token ${(first / 1000).toFixed(2)}s`; }
+      reply += dec.decode(value, { stream: true });
+      richText(p, stripName(reply, c.name));
+      log.scrollTop = log.scrollHeight;
+    }
+    reply = stripName(reply, c.name).trim() || '…';
+    c.messages.push({ role: 'assistant', content: reply });
+  } catch (err) {
+    c.messages.pop(); // let them retry the same line
+    $('#msg').value = text;
+    li.remove();
+    toast(err.message);
+  } finally {
+    state.busy = false; toggleBusy(false);
+  }
+  if (!reply) return;
+  renderLog();
+  remember(c, text, reply);
+}
+
+const stripName = (t, name) => t.replace(new RegExp(`^\\s*\\**${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\**\\s*:\\s*`, 'i'), '');
+
+async function remember(c, user, reply) {
+  try {
+    const res = await fetch('/api/memory', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ user, reply, facts: c.facts }) });
+    if (!res.ok) return;
+    const { facts } = await res.json();
+    if (facts?.length) { c.facts.push(...facts); c.facts = c.facts.slice(-12); c._newFacts = facts.length; if (c.id === state.active) renderMemory(); }
+  } catch { /* memory is best-effort */ }
+}
+
+async function voice(btn, idx) {
+  const c = state.cast.get(state.active);
+  if (state.audio) { state.audio.pause(); state.audio = null; }
+  const label = btn.querySelector('span');
+  btn.disabled = true; label.textContent = 'Warming up…';
+  try {
+    const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...payload(c), text: c.messages[idx].content }) });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Voice failed');
+    const url = URL.createObjectURL(await res.blob());
+    const audio = new Audio(url);
+    state.audio = audio;
+    label.textContent = 'Playing…';
+    audio.addEventListener('ended', () => { label.textContent = 'Hear'; URL.revokeObjectURL(url); });
+    await audio.play();
+  } catch (e) { toast(e.message); label.textContent = 'Hear'; }
+  finally { btn.disabled = false; }
+}
+
+async function judge(btn, idx) {
+  const c = state.cast.get(state.active);
+  const label = btn.querySelector('span');
+  btn.disabled = true; label.textContent = 'Board in session…';
+  try {
+    const res = await fetch('/api/judge', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...payload(c), conversation: c.messages.slice(0, idx), reply: c.messages[idx].content, facts: c.facts }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Judge failed');
+    showCertificate(c, c.messages[idx].content, data);
+  } catch (e) { toast(e.message); }
+  finally { btn.disabled = false; label.textContent = 'Censor board'; }
+}
+
+const LABELS = { in_character: 'In character', empathy: 'Empathy', memory: 'Memory', human_likeness: 'Human-likeness', narrative_pull: 'Narrative pull' };
+
+function showCertificate(c, reply, d) {
+  const keys = Object.keys(LABELS);
+  const avg = keys.reduce((s, k) => s + d[k].score, 0) / keys.length;
+  const grade = avg >= 4.2 ? 'U' : avg >= 3.2 ? 'U/A' : avg >= 2.2 ? 'A' : 'S';
+  const body = $('#cert-body');
+  body.innerHTML = `
+    <p class="cert-film">Film: <b></b></p>
+    <blockquote class="cert-quote"></blockquote>
+    <table class="cert-table"><tbody>${keys.map((k) => `<tr><th scope="row">${LABELS[k]}</th><td><span class="stars" aria-label="${d[k].score} out of 5">${'★'.repeat(d[k].score)}${'☆'.repeat(5 - d[k].score)}</span></td><td class="why"></td></tr>`).join('')}</tbody></table>
+    <div class="cert-foot"><div class="stamp" data-grade="${grade}" aria-label="Certified ${grade}">${grade}</div><p class="verdict"></p><p class="cert-avg">Mean score ${avg.toFixed(1)} / 5 · judged by an LLM with anchored rubrics (same rubrics as the Kirdaar eval harness)</p></div>`;
+  body.querySelector('.cert-film b').textContent = c.name;
+  body.querySelector('.cert-quote').textContent = reply;
+  body.querySelectorAll('.why').forEach((td, i) => { td.textContent = d[keys[i]].why; });
+  body.querySelector('.verdict').textContent = `“${d.verdict}”`;
+  $('#cert').showModal();
+}
+
+function toggleBusy(b) {
+  $('#send').disabled = b;
+  $('#send').textContent = b ? 'Typing…' : 'Send';
+}
+
+export function toast(text) {
+  let t = $('.toast');
+  if (!t) { t = document.createElement('div'); t.className = 'toast'; t.role = 'status'; document.body.append(t); }
+  t.textContent = text; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 4200);
+}
+
+function initMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = $('#mic');
+  if (!SR) { mic.hidden = true; return; }
+  let rec = null;
+  mic.addEventListener('click', () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR();
+    rec.lang = 'en-IN'; rec.interimResults = true;
+    mic.classList.add('live'); mic.setAttribute('aria-label', 'Stop listening');
+    rec.onresult = (e) => { $('#msg').value = [...e.results].map((r) => r[0].transcript).join(' '); };
+    rec.onend = () => { mic.classList.remove('live'); mic.setAttribute('aria-label', 'Speak your message'); rec = null; if ($('#msg').value.trim()) $('#composer').requestSubmit(); };
+    rec.onerror = () => toast('Mic unavailable. Check browser permissions.');
+    rec.start();
+  });
+}
+
+export function initBooth() {
+  initCast(); renderTickets(); select('bhai'); initMic();
+  $('#composer').addEventListener('submit', (e) => { e.preventDefault(); const v = $('#msg').value; $('#msg').value = ''; send(v); });
+  $('#cert').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+}

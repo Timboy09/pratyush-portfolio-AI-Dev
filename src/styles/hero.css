@@ -1,0 +1,118 @@
+/* ===== HERO: a hand-painted billboard on a rainy Bombay night ===== */
+.hero {
+  position: relative; min-height: 100svh; overflow: clip; isolation: isolate;
+  display: grid; grid-template-rows: 1fr auto; align-items: center;
+  padding: 6rem var(--pad) 2rem;
+}
+.hero-sky {
+  position: absolute; inset: 0; z-index: -5;
+  background:
+    radial-gradient(120% 70% at 50% 100%, #ff4a1c 0%, #c0162a 18%, #5a0f3c 38%, transparent 62%),
+    radial-gradient(60% 40% at 85% 10%, rgb(31 224 207 / .14), transparent 70%),
+    linear-gradient(#07060c 0%, #140d24 45%, #2a0d2e 75%, #4a0f2a 100%);
+}
+/* Retro poster sun: banded, halftoned */
+.hero-sun {
+  position: absolute; z-index: -4; left: 50%; bottom: 12%;
+  width: min(78vw, 820px); aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+  background: linear-gradient(#ffd23a 0%, #ffb21a 35%, #ff4a1c 70%, #e8261b 100%);
+  /* solid top half + retro horizontal cuts across the bottom half */
+  -webkit-mask: linear-gradient(#000 0 50%, transparent 0), repeating-linear-gradient(transparent 0 2.2%, #000 2.2% 5.4%);
+  mask: linear-gradient(#000 0 50%, transparent 0), repeating-linear-gradient(transparent 0 2.2%, #000 2.2% 5.4%);
+  opacity: .92; filter: drop-shadow(0 0 60px rgb(255 74 28 / .55));
+}
+.hero-sun::after { /* halftone dots on the sun */
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgb(120 10 30 / .55) 28%, transparent 31%) 0 0 / 9px 9px;
+  -webkit-mask: linear-gradient(transparent 30%, #000 95%); mask: linear-gradient(transparent 30%, #000 95%);
+}
+.hero-skyline { position: absolute; z-index: -3; left: -5%; right: -5%; bottom: 0; width: 110%; height: 46vh; max-width: none; }
+.rain { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+.hero-poster { position: relative; text-align: center; display: grid; justify-items: center; gap: clamp(.5rem, 1.4vh, 1rem); }
+.hero-kicker { margin: 0 0 .5rem; }
+.hero-hindi {
+  position: absolute; z-index: -1; top: 50%; left: 50%; translate: -50% -58%;
+  margin: 0; font: 400 clamp(7rem, 26vw, 24rem)/1 var(--f-hindi); white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 2px rgb(255 178 26 / .22);
+  filter: url(#paint); pointer-events: none; user-select: none;
+}
+.hero-title { margin: 0; display: grid; line-height: .82; font-weight: 400; }
+.painted {
+  position: relative; display: block; isolation: isolate;
+  font: 400 clamp(4.2rem, 17vw, 15.5rem)/.82 var(--f-display); letter-spacing: .01em;
+  color: transparent; /* the visible layers are the two pseudo-elements below */
+}
+/* layer 1 (back): classic Bollywood block-shadow extrusion */
+.painted::before, .painted::after { content: attr(data-text); position: absolute; inset: 0; filter: url(#paint); }
+.painted::before {
+  z-index: -1; color: #6d0c20;
+  text-shadow: 1px 1px 0 #6d0c20, 2px 2px 0 #6d0c20, 3px 3px 0 #6d0c20, 4px 4px 0 #5a0a1f, 5px 5px 0 #5a0a1f, 6px 6px 0 #48091d, 7px 7px 0 #48091d, 8px 8px 0 #36071a, 9px 9px 0 #36071a, 10px 10px 0 #240514, 16px 20px 34px rgb(0 0 0 / .7);
+}
+/* layer 2 (front): painted face — vermilion-to-red gradient with a cream keyline */
+.painted::after {
+  background: linear-gradient(178deg, #ff7a2a 0%, #ff4a1c 35%, #e8261b 62%, #b3121f 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: clamp(1.5px, .25vw, 3px) #fff1cf;
+}
+.painted--alt { margin-top: -.02em; font-size: clamp(3.6rem, 14.5vw, 13rem); letter-spacing: .14em; padding-left: .14em; }
+
+.hero-roles {
+  margin: .9rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4rem .9rem;
+  font: 400 clamp(1rem, 2.1vw, 1.6rem)/1 var(--f-display); letter-spacing: .16em; text-transform: uppercase;
+}
+.hero-roles span { background: var(--ink); padding: .45rem .7rem; box-shadow: 3px 3px 0 var(--red); }
+.hero-roles i { color: var(--marigold); font-style: normal; font-size: .8em; }
+.hero-line { margin: .5rem 0 0; font: 400 clamp(1.05rem, 1.8vw, 1.45rem)/1.3 var(--f-serif); color: var(--paper); text-shadow: 0 2px 12px rgb(0 0 0 / .7); }
+.hero-line em { color: var(--marigold); font-style: normal; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: .9rem; justify-content: center; margin-top: 1rem; }
+
+/* Poster billing block */
+.billing {
+  margin: 2.5rem auto 0; max-width: 980px; text-align: center;
+  font: 400 clamp(.62rem, 1vw, .8rem)/1.45 var(--f-display); letter-spacing: .12em; color: var(--paper-dim);
+  text-shadow: 0 1px 6px rgb(0 0 0 / .9);
+}
+.billing p { margin: 0; }
+.billing b { font-weight: 400; color: var(--paper); font-size: 1.25em; }
+
+.scroll-cue { display: none; position: absolute; left: 50%; bottom: 1.2rem; translate: -50% 0; width: 26px; height: 42px; border: 2px solid var(--paper-dim); border-radius: 14px; }
+.scroll-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--marigold); }
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-cue span { animation: cue 2.2s var(--ease) infinite; }
+}
+@keyframes cue { 0% { translate: 0 0; opacity: 1; } 70% { translate: 0 14px; opacity: 0; } 100% { opacity: 0; } }
+@media (max-width: 760px) { .scroll-cue { display: none; } }
+
+/* Mouse parallax (set by JS on [data-depth]); scroll parallax via scroll-driven animations */
+[data-depth] { translate: calc(var(--mx, 0) * var(--d, 0) * 30px) calc(var(--my, 0) * var(--d, 0) * 18px); transition: translate .6s var(--ease); }
+.hero-sun[data-depth] { translate: calc(-50% + var(--mx, 0) * 5px) calc(var(--my, 0) * 3px); }
+
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero { view-timeline: --hero block; }
+    .hero-poster { animation: hero-out linear both; animation-timeline: --hero; animation-range: exit 0% exit 80%; }
+    .hero-sun { animation: sun-sink linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%; }
+    .hero-skyline { animation: city-rise linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%; }
+  }
+}
+@keyframes hero-out { to { opacity: 0; transform: translateY(-12vh) scale(.94); } }
+@keyframes sun-sink { to { transform: translateY(25vh); } }
+@keyframes city-rise { to { transform: translateY(-6vh); } }
+
+/* ===== Ticker ===== */
+.ticker { position: relative; z-index: 2; overflow: clip; background: var(--marigold); color: var(--ink); border-block: 3px solid var(--ink); rotate: -1.5deg; margin: -1.2rem -2vw 0; box-shadow: 0 10px 0 var(--red); }
+.ticker-track { display: flex; width: max-content; }
+.ticker span { font: 400 clamp(1.1rem, 2.2vw, 1.6rem)/1 var(--f-display); letter-spacing: .1em; padding: .8rem 0; white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-track { animation: ticker 38s linear infinite; }
+}
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+/* Small screens: keep the tagline legible over the sun, and sink the sun lower */
+@media (max-width: 760px) {
+  .hero { padding-top: 5rem; }
+  .hero-sun { width: 125vw; bottom: 4%; }
+  .hero-line { background: rgb(11 9 18 / .72); padding: .5rem .8rem; border-radius: 8px; }
+  .painted::before { text-shadow: 1px 1px 0 #6d0c20, 2px 2px 0 #5a0a1f, 3px 3px 0 #48091d, 4px 4px 0 #36071a, 5px 5px 0 #240514, 8px 10px 18px rgb(0 0 0 / .7); }
+}

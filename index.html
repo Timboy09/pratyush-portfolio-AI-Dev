@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pratyush Singh — Developer · Designer · Applied AI Engineer</title>
+  <meta name="description" content="Pratyush Singh builds AI characters people come back to. Now showing: Kirdaar — live Hinglish AI characters with memory, voice and an AI judge." />
+  <meta name="theme-color" content="#0b0912" />
+  <meta property="og:title" content="Pratyush Singh — Now Showing: Kirdaar" />
+  <meta property="og:description" content="Art × engineering. Talk to live AI characters with memory and voice." />
+  <meta property="og:image" content="/og.png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <a class="skip" href="#booth">Skip to the live demo</a>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Pratyush Singh, home"><span class="brand-mark">प्र</span><span>PRATYUSH SINGH</span></a>
+    <nav aria-label="Sections">
+      <a href="#now-showing">Now Showing</a>
+      <a href="#booth">Live Booth</a>
+      <a href="#machine">The Machine</a>
+      <a href="#factory">Factory</a>
+      <a href="#credits">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO: the billboard ============ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-sky" aria-hidden="true"></div>
+      <div class="hero-sun" aria-hidden="true" data-depth="0.15"></div>
+      <svg class="hero-skyline" aria-hidden="true" data-depth="0.35" preserveAspectRatio="xMidYMax slice"></svg>
+      <canvas class="rain" aria-hidden="true"></canvas>
+
+      <div class="hero-poster" data-depth="0.6">
+        <p class="hero-kicker"><span class="neon" data-text="NOW SHOWING">NOW SHOWING</span></p>
+        <p class="hero-hindi" lang="hi" aria-hidden="true">किरदार</p>
+        <h1 id="hero-title" class="hero-title">
+          <span class="painted" data-text="PRATYUSH">PRATYUSH</span>
+          <span class="painted painted--alt" data-text="SINGH">SINGH</span>
+        </h1>
+        <p class="hero-roles"><span>Developer</span><i>✦</i><span>Designer</span><i>✦</i><span>Applied&nbsp;AI&nbsp;Engineer</span></p>
+        <p class="hero-line">Art that feels. Code that scales. Characters that <em>remember you.</em></p>
+        <div class="hero-cta">
+          <a class="btn btn--hot" href="#booth">Talk to the characters</a>
+          <a class="btn btn--ghost" href="#machine">See how it's built</a>
+        </div>
+      </div>
+
+      <div class="billing" aria-label="Credits">
+        <p><b>A PRATYUSH SINGH PRODUCTION</b> · WRITTEN, DESIGNED &amp; ENGINEERED BY <b>PRATYUSH SINGH</b></p>
+        <p>STARRING <b>RAGHU BHAI</b> · <b>PANDIT SHASTRI</b> · <b>CAPTAIN KAALA</b> · <b>COACH SIMRAN</b> · VOICES BY <b>GEMINI TTS</b> · MEMORY BY <b>KIRDAAR ENGINE</b></p>
+      </div>
+      <a class="scroll-cue" href="#now-showing" aria-label="Scroll to Now Showing"><span></span></a>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>HOUSEFULL ✦ 4 CHARACTERS ✦ 1 ENGINE ✦ HINGLISH ✦ LONG-TERM MEMORY ✦ LIVE VOICE ✦ AI CENSOR BOARD ✦ SELF-HOSTABLE ✦ LORA + DPO ✦ </span>
+        <span>HOUSEFULL ✦ 4 CHARACTERS ✦ 1 ENGINE ✦ HINGLISH ✦ LONG-TERM MEMORY ✦ LIVE VOICE ✦ AI CENSOR BOARD ✦ SELF-HOSTABLE ✦ LORA + DPO ✦ </span>
+      </div>
+    </div>
+
+    <!-- ============ NOW SHOWING: posters ============ -->
+    <section id="now-showing" class="showing" aria-labelledby="showing-title">
+      <div class="showing-sticky">
+        <header class="section-head">
+          <p class="eyebrow">Feature presentation · Kirdaar</p>
+          <h2 id="showing-title" class="display">Four characters.<br /><span class="hl">One engine.</span></h2>
+          <p class="lede">Every character runs on <b>Kirdaar</b>, my open-source character engine: persona cards, three-tier memory, guards, evals, LoRA + DPO fine-tuning and self-hosted serving. Pick a poster to start a live conversation.</p>
+        </header>
+        <div class="poster-rail"><ul class="poster-track" id="poster-track" role="list"></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ LIVE BOOTH: chat ============ -->
+    <section id="booth" class="booth" aria-labelledby="booth-title">
+      <div class="booth-billboard">
+        <img src="/art/ensemble.webp" srcset="/art/ensemble-sm.webp 1000w, /art/ensemble.webp 2000w" sizes="100vw" width="2000" height="857" loading="lazy" decoding="async"
+             alt="Painted billboard of the full cast: Raghu Bhai with chai, Pandit Shastri with a kundli, Captain Kaala on his dhow and Coach Simran with a stopwatch, over a rainy Bombay street." />
+      </div>
+      <header class="section-head section-head--center booth-head">
+        <p class="eyebrow">Not a mockup · live AI</p>
+        <h2 id="booth-title" class="display">The Live <span class="hl">Booth</span></h2>
+        <p class="lede">Real models, streaming in real time. Tell them something about yourself, then watch the memory panel. Press <b>🔊</b> to hear a reply, <b>⚖</b> to send it to the AI Censor Board.</p>
+      </header>
+
+      <div class="booth-grid">
+        <aside class="booth-side">
+          <div class="tickets" role="tablist" aria-label="Choose a character" id="tickets"></div>
+          <section class="memory" aria-labelledby="memory-title">
+            <h3 id="memory-title"><span id="memory-who">Raghu Bhai</span> remembers</h3>
+            <ul id="memory-list" aria-live="polite"><li class="memory-empty">Nothing yet. Tell them your name, your city, what's worrying you…</li></ul>
+            <p class="memory-note">Tier-3 memory: facts are extracted after each turn and fed back into the prompt.</p>
+          </section>
+        </aside>
+
+        <div class="screen">
+          <div class="screen-head">
+            <div class="screen-who"><span class="dot" aria-hidden="true"></span><b id="screen-name">Raghu Bhai</b><small id="screen-tag"></small></div>
+            <div class="telemetry" aria-label="Live performance"><span id="tm-ttft">first token —</span><span id="tm-model">gemini flash-lite</span></div>
+          </div>
+          <ol class="log" id="log" aria-live="polite" aria-label="Conversation"></ol>
+          <div class="chips" id="chips" aria-label="Suggested messages"></div>
+          <form class="composer" id="composer" autocomplete="off">
+            <label class="sr-only" for="msg">Your message</label>
+            <button type="button" class="icon-btn" id="mic" aria-label="Speak your message" title="Speak (Hindi/English)">🎙</button>
+            <input id="msg" name="msg" maxlength="600" placeholder="Type in English, Hindi or Hinglish…" required />
+            <button class="btn btn--hot" id="send" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THE MACHINE: engineering scrollytelling ============ -->
+    <section id="machine" class="machine" aria-labelledby="machine-title">
+      <header class="section-head">
+        <p class="eyebrow">Behind the screen</p>
+        <h2 id="machine-title" class="display">The <span class="hl">Machine</span></h2>
+        <p class="lede">The art gets people in; the engineering keeps them there. This is the full stack behind the characters, from the character sheet to the GPU bill. <span class="tag tag--live">LIVE</span> means it runs on this page right now; <span class="tag">REPO</span> means it's in the open-source engine.</p>
+      </header>
+      <ol class="reel" id="reel"></ol>
+    </section>
+
+    <!-- ============ FACTORY: generate a character ============ -->
+    <section id="factory" class="factory" aria-labelledby="factory-title">
+      <header class="section-head section-head--center">
+        <p class="eyebrow">Your turn, director</p>
+        <h2 id="factory-title" class="display">Character <span class="hl">Factory</span></h2>
+        <p class="lede">One line of idea in; a full character card, a film poster and a voice out. Then take them to the Booth and talk.</p>
+      </header>
+      <form class="forge" id="forge">
+        <label class="sr-only" for="idea">Describe a character in one line</label>
+        <input id="idea" maxlength="300" placeholder="a Kolkata tram conductor who is secretly a poet…" required />
+        <button class="btn btn--hot" type="submit">Roll camera</button>
+      </form>
+      <div class="chips chips--center" id="idea-chips"></div>
+      <div class="forge-out" id="forge-out" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ MANIFESTO ============ -->
+    <section class="manifesto" aria-labelledby="manifesto-title">
+      <h2 id="manifesto-title" class="sr-only">What I believe</h2>
+      <div class="pillar"><p class="pillar-word" data-text="HEART">HEART</p><p>Characters should notice how you feel before they answer what you said.</p></div>
+      <div class="pillar"><p class="pillar-word" data-text="MIND">MIND</p><p>Every feeling gets a metric, every metric an experiment, every experiment an honest result.</p></div>
+      <div class="pillar"><p class="pillar-word" data-text="SOUL">SOUL</p><p>Indian stories, Indian voices, Hinglish as a first language, not a translation.</p></div>
+    </section>
+  </main>
+
+  <!-- ============ CREDITS ============ -->
+  <footer id="credits" class="credits" aria-labelledby="credits-title">
+    <div class="credits-roll">
+      <h2 id="credits-title" class="display">Credits</h2>
+      <dl>
+        <div><dt>Written, designed &amp; engineered by</dt><dd>Pratyush Singh</dd></div>
+        <div><dt>Character engine</dt><dd>Kirdaar (open source)</dd></div>
+        <div><dt>Dialogue</dt><dd>Gemini 3.1 Flash-Lite</dd></div>
+        <div><dt>Voices</dt><dd>Gemini TTS</dd></div>
+        <div><dt>Censor board</dt><dd>LLM-as-judge, anchored rubrics</dd></div>
+        <div><dt>Art direction</dt><dd>Bombay Poster Noir</dd></div>
+      </dl>
+      <div class="contact" id="contact-links"></div>
+      <p class="fine">© <span id="year"></span> Pratyush Singh. No characters were harmed in the making of this website.</p>
+    </div>
+  </footer>
+
+  <button class="motion-toggle" id="motion-toggle" type="button">Pause motion</button>
+
+  <dialog class="cert" id="cert" aria-labelledby="cert-title">
+    <form method="dialog" class="cert-inner">
+      <p class="cert-board">Central Board of Character Certification</p>
+      <h3 id="cert-title" class="cert-title">Certificate</h3>
+      <div class="cert-body" id="cert-body"></div>
+      <button class="btn btn--ghost cert-close" value="close">Close</button>
+    </form>
+  </dialog>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="paint" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" />
+    </filter>
+    <filter id="grit"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0" /></filter>
+  </svg>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
