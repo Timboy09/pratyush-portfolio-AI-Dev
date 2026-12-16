@@ -4,6 +4,7 @@ const BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 export const MODELS = {
   chat: (process.env.CHAT_MODELS || 'gemini-3.1-flash-lite,gemini-3.5-flash').split(','),
+  // Locked order: 3.1 and 2.5 perform the style; 3.8 Lite reads it aloud, so it stays last.
   tts: (process.env.TTS_MODELS || 'gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts,gemini-3.8-flash-lite-tts').split(','),
   image: (process.env.IMAGE_MODELS || 'gemini-nano-banana-3').split(','),
 };
@@ -98,6 +99,7 @@ function prompt(model, text, style) {
   return `### DIRECTOR'S NOTES (never read aloud)\n${style}.\nSpeak the transcript exactly as written, in natural Hinglish. Do not translate or add words.\n\n### TRANSCRIPT\n${text}`;
 }
 
+// VOICE LOCKED (see docs/STORYBOARD.md, "Voice: locked"): approved as is; keep the prompt and model order.
 export async function speak({ text, voice, style }) {
   const body = (m) => ({
     contents: [{ parts: [{ text: prompt(m, text, style) }] }],
