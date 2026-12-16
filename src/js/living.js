@@ -16,7 +16,13 @@ uniform float focus, zoom;
 void main(){
   vec2 uv = ((v - .5) / zoom + .5) * scale + shift;
   vec2 q = uv;
-  for (int i = 0; i < 4; i++) q = uv + off * (texture2D(dep, q).r - focus);
+  // depth is read through a small cross blur, so the face/background edge bends instead of tearing
+  vec2 e = vec2(.006, .0);
+  for (int i = 0; i < 4; i++) {
+    float d = (texture2D(dep, q).r * 2. + texture2D(dep, q + e).r + texture2D(dep, q - e).r
+             + texture2D(dep, q + e.yx).r + texture2D(dep, q - e.yx).r) / 6.;
+    q = uv + off * (d - focus);
+  }
   gl_FragColor = vec4(texture2D(img, clamp(q, .002, .998)).rgb, 1.);
 }`;
 
@@ -123,11 +129,13 @@ function frame(t) {
     let tx, ty;
     if (it.hover) { tx = it.hx; ty = it.hy; }
     else {
-      tx = pointer.x * 0.7 + Math.sin(t / 2900 + it.seed) * 0.35;
-      ty = pointer.y * 0.5 + Math.cos(t / 3700 + it.seed) * 0.25 + scroll * 0.6;
+      tx = pointer.x * 0.4 + Math.sin(t / 2900 + it.seed) * 0.3;
+      ty = pointer.y * 0.3 + Math.cos(t / 3700 + it.seed) * 0.2 + scroll * 0.4;
     }
-    it.x += (tx - it.x) * 0.06;
-    it.y += (ty - it.y) * 0.06;
+    // never past ±1: beyond that the painting tears at depth edges
+    tx = Math.max(-1, Math.min(1, tx)); ty = Math.max(-1, Math.min(1, ty));
+    it.x += (tx - it.x) * 0.05;
+    it.y += (ty - it.y) * 0.05;
     draw(it);
   }
   if (visible.size) raf = requestAnimationFrame(frame);
@@ -173,8 +181,8 @@ export function initLiving(root = document) {
       if (e.pointerType !== 'mouse') return;
       const r = host.getBoundingClientRect();
       it.hover = true;
-      it.hx = ((e.clientX - r.left) / r.width - 0.5) * 2.6;
-      it.hy = ((e.clientY - r.top) / r.height - 0.5) * 2.2;
+      it.hx = ((e.clientX - r.left) / r.width - 0.5) * 1.4;
+      it.hy = ((e.clientY - r.top) / r.height - 0.5) * 1.1;
     });
     host.addEventListener('pointerleave', () => { it.hover = false; });
     items.set(img, it);

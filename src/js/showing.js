@@ -13,7 +13,7 @@ export function renderPosters(track, onPick) {
     li.innerHTML = `
       <figure class="poster-art">
         <img src="${c.img}" srcset="${c.imgSm} 480w, ${c.img} 900w" sizes="(max-width: 760px) 80vw, 34vh" alt="${c.alt}" width="900" height="1200" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"
-          data-depth="${c.depth}" data-focus=".6" data-strength=".034" />
+          data-depth="${c.depth}" data-focus=".6" data-strength=".02" />
       </figure>
       <div class="poster-type">
         <p class="poster-num">REEL ${String(i + 1).padStart(2, '0')}</p>

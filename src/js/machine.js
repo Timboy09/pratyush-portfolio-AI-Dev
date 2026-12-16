@@ -44,7 +44,7 @@ const frame = (s, i) => {
   const num = `<span class="stage-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>`;
   if (s.compare) {
     return `<figure class="stage-frame stage-frame--compare" data-depth-host style="--cut:50%">
-      <img src="/loops/bhai.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Raghu Bhai's chai stall, the painting used for the depth comparison." data-depth="/depth/loop-bhai.webp" data-focus=".55" data-strength=".03" style="object-position:40% 45%" />
+      <img src="/loops/bhai.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Raghu Bhai's chai stall, the painting used for the depth comparison." data-depth="/depth/loop-bhai.webp" data-focus=".55" data-strength=".02" style="object-position:40% 45%" />
       <img class="depth-view" src="/depth/loop-bhai.webp" width="640" height="360" loading="lazy" decoding="async" alt="The same scene as a depth map: near things bright, far things dark." style="object-position:40% 45%" />
       <span class="compare-line" aria-hidden="true"></span>
       <span class="compare-tag compare-tag--l" aria-hidden="true">Painting</span><span class="compare-tag compare-tag--r" aria-hidden="true">Depth</span>
@@ -52,7 +52,7 @@ const frame = (s, i) => {
       ${num}</figure>`;
   }
   return `<figure class="stage-frame" data-depth-host>
-      <img src="/art/frames/${s.f}.webp" width="880" height="660" loading="lazy" decoding="async" alt="${s.alt.replace(/"/g, '&quot;')}" data-depth="/depth/frames/${s.f}.webp" data-focus="${s.focus}" data-strength=".028" />
+      <img src="/art/frames/${s.f}.webp" width="880" height="660" loading="lazy" decoding="async" alt="${s.alt.replace(/"/g, '&quot;')}" data-depth="/depth/frames/${s.f}.webp" data-focus="${s.focus}" data-strength=".018" />
       ${num}</figure>`;
 };
 

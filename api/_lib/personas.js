@@ -1,4 +1,5 @@
 // Server-side persona cards, ported from the Kirdaar engine (personas/*.yaml).
+// CHARACTERS LOCKED: approved by listeners as they are (see docs/WHAT-MAKES-IT-WORK.md). Do not edit these cards without an explicit request.
 // The prompt renderer mirrors kirdaar/persona.py so behaviour matches the Python engine.
 import { clip } from './http.js';
 

@@ -44,8 +44,9 @@ export function createDirector(dialog) {
   const optical = dialog.querySelector('.cinema-optical');
   const og = optical.getContext('2d');
   const still = reduce();
-  let raf = 0, t0 = 0, shot = SHOTS[0], cur = { x: 0, y: 0, s: 1 }, punch = 0, amp = 0, fake = 0;
+  let raf = 0, t0 = 0, shot = SHOTS[0], cur = { x: 0, y: 0, s: 1.04 }, punch = 0, amp = 0, fake = 0;
   let px = 0, py = 0, mx = 0, my = 0, ear = null, shotIx = 0, trail = [];
+  let ox = 0.5, oy = 0.45; // the character's position: the zoom's anchor
 
   const onMove = (e) => {
     mx = (e.clientX / innerWidth - 0.5) * 2;
@@ -88,8 +89,13 @@ export function createDirector(dialog) {
       const hx = Math.sin(t * 0.7) * 0.25 + Math.sin(t * 1.9 + 1) * 0.12;
       const hy = Math.cos(t * 0.53) * 0.2 + Math.sin(t * 2.3) * 0.1;
       const weave = Math.floor(t * 24) % 3 === 0 ? (Math.random() - 0.5) * 0.12 : 0;
-      const s = cur.s + t * 0.0016 + punch + amp * 0.012;
-      cam.style.transform = `translate3d(${(cur.x + hx - px * 0.9).toFixed(3)}%, ${(cur.y + hy + weave - py * 0.6).toFixed(3)}%, 0) scale(${s.toFixed(4)})`;
+      const s = Math.min(1.2, cur.s + t * 0.0016 + punch + amp * 0.012);
+      // keep the painting covering the frame: with the zoom anchored on the character (ox, oy),
+      // a shift is safe only within [-(1-o)(s-1), o(s-1)]; stay 10% inside that
+      const r = (s - 1) * 100 * 0.9;
+      const room = (o, v) => Math.max(-(1 - o) * r, Math.min(o * r, v));
+      const x = room(ox, cur.x + hx - px * 0.35), y = room(oy, cur.y + hy + weave - py * 0.25);
+      cam.style.transform = `translate3d(${x.toFixed(3)}%, ${y.toFixed(3)}%, 0) scale(${s.toFixed(4)})`;
     }
     drawOptical(amp);
     raf = requestAnimationFrame(frame);
@@ -98,7 +104,9 @@ export function createDirector(dialog) {
   return {
     start() {
       cancelAnimationFrame(raf);
-      t0 = performance.now(); shotIx = 0; shot = SHOTS[0]; cur = { x: 0, y: 0, s: 1 }; punch = 0; amp = 0; trail = [];
+      const cs = dialog.style;
+      ox = (parseFloat(cs.getPropertyValue('--fx')) || 50) / 100; oy = (parseFloat(cs.getPropertyValue('--fy')) || 45) / 100;
+      t0 = performance.now(); shotIx = 0; shot = SHOTS[0]; cur = { x: 0, y: 0, s: 1.04 }; punch = 0; amp = 0; trail = [];
       ear = null;
       cam.style.transform = '';
       addEventListener('pointermove', onMove, { passive: true });
