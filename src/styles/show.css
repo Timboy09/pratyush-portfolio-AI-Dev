@@ -87,7 +87,6 @@ html:not(.js) .leader, html.no-leader .leader { display: none; }
 .cinema-bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: 0; transition: opacity 1.2s ease .2s; }
 .cinema.is-open .cinema-bg { opacity: 1; }
 .cinema.is-open .cinema-loop:not(.is-live) { opacity: 0; }
-@media (prefers-reduced-motion: no-preference) { .cinema.is-open .cinema-bg { animation: push 32s ease-out both; } }
 @keyframes push { from { scale: 1; } to { scale: 1.16; } }
 .cinema-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgb(0 0 0 / .65)), linear-gradient(transparent 55%, rgb(0 0 0 / .55)); }
@@ -102,8 +101,15 @@ html:not(.js) .leader, html.no-leader .leader { display: none; }
   text-align: center; font: 500 clamp(1.1rem, 2.3vw, 1.85rem)/1.4 var(--f-body); color: #fff;
   text-shadow: 0 0 2px #000, 0 2px 4px #000, 0 0 20px rgb(0 0 0 / .95);
 }
-.cinema-sub span { opacity: .28; transition: opacity .18s linear; }
+.cinema-sub span { display: inline-block; margin-right: .28em; opacity: .26; transition: opacity .18s linear; }
 .cinema-sub span.on { opacity: 1; }
+.cinema-sub .sub-hit.on { color: color-mix(in oklab, var(--c, #e8261b) 55%, #fff); }
+@media (prefers-reduced-motion: no-preference) {
+  .cinema-sub span.on { animation: word-on .42s cubic-bezier(.2, .8, .2, 1) both; }
+  .cinema-sub .sub-hit.on { animation: word-hit .5s cubic-bezier(.3, 1.6, .4, 1) both; }
+}
+@keyframes word-on { from { opacity: .26; filter: blur(5px); translate: 0 .32em; } }
+@keyframes word-hit { 0% { opacity: .26; scale: .7; filter: blur(4px); } 60% { scale: 1.22; } 100% { scale: 1; } }
 .cinema-sub .sub-em { font-style: italic; color: #ffd98a; }
 @media (prefers-reduced-motion: no-preference) { .cinema-sub.sub-in { animation: sub-in .35s ease both; } }
 @keyframes sub-in { from { opacity: 0; translate: -50% 8px; } }
@@ -260,3 +266,47 @@ video[data-loop].is-live { opacity: 1; }
 @keyframes rec { 50% { opacity: .25; } }
 .tc-time { color: var(--marigold); font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .timecode { display: none; } }
+
+/* ---------- Cinema Mode: the Director's Cut ---------- */
+.cinema-stage { position: absolute; inset: 0; overflow: hidden; }
+.cinema-cam { position: absolute; inset: 0; will-change: transform; transform-origin: var(--fx, 50%) var(--fy, 45%); }
+/* rack focus: soft and dim under the title card, pulls sharp when the character speaks */
+.cinema-cam { filter: blur(0) brightness(calc(1 + var(--amp, 0) * .1)); transition: filter 1.6s cubic-bezier(.2, .7, .2, 1); }
+.cinema.is-open:not(.is-rolling) .cinema-cam { filter: blur(7px) brightness(.55); transition-duration: .4s; }
+/* practical light: a lamp in the character's colour that breathes with the voice */
+.cinema-glow { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(42% 52% at var(--fx, 50%) var(--fy, 45%), color-mix(in oklab, var(--c, #e8261b) 70%, #ffb347), transparent 70%);
+  opacity: calc(.06 + var(--amp, 0) * .42); }
+.cinema-fx { animation: flicker 3.2s steps(1) infinite; }
+@keyframes flicker { 0%, 100% { opacity: 1; } 12% { opacity: .93; } 13% { opacity: 1; } 47% { opacity: .96; } 71% { opacity: .9; } 72% { opacity: 1; } }
+.cinema-grain { position: absolute; inset: -50%; z-index: 2; pointer-events: none; background-image: var(--grain); opacity: .55; mix-blend-mode: overlay; animation: grain .5s steps(6) infinite; }
+@keyframes grain { 0% { translate: 0 0; } 20% { translate: -6% 4%; } 40% { translate: 5% -7%; } 60% { translate: -3% 8%; } 80% { translate: 8% 2%; } 100% { translate: -2% -5%; } }
+.cinema-scratch { position: absolute; z-index: 2; top: 0; bottom: 0; left: 23%; width: 1px; background: rgb(255 250 230 / .35); opacity: 0; pointer-events: none; animation: scratch 7.3s steps(1) infinite; }
+@keyframes scratch { 0%, 100% { opacity: 0; } 31% { opacity: 1; left: 23%; } 33% { opacity: 0; } 64% { opacity: .8; left: 71%; } 65.5% { opacity: 0; } 88% { opacity: .6; left: 42%; } 89% { opacity: 0; } }
+/* light leak as the projector strikes up */
+.cinema-leak { position: absolute; inset: -20%; z-index: 3; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(40% 60% at 0% 30%, color-mix(in oklab, var(--c, #e8261b) 80%, #ff9a3c), transparent 70%), radial-gradient(30% 50% at 100% 80%, #ffcf7a, transparent 70%); }
+.cinema.is-leak .cinema-leak { animation: leak 2.6s ease-out both; }
+@keyframes leak { 0% { opacity: 0; translate: -10% 0; } 25% { opacity: .85; } 100% { opacity: 0; translate: 12% 0; } }
+/* optical soundtrack: the character's voice printed down the edge of the film */
+.cinema-optical { position: absolute; z-index: 4; left: max(10px, 1.4vw); top: clamp(48px, 11%, 120px); height: calc(100% - 2 * clamp(48px, 11%, 120px)); width: 22px;
+  opacity: 0; transition: opacity .8s ease; border-inline: 1px solid rgb(255 240 210 / .15); }
+.cinema.is-rolling .cinema-optical { opacity: .75; }
+.cinema.is-iris .cinema-optical { opacity: 0; }
+/* iris out on the character, then the end card */
+.cinema-stage { clip-path: circle(150% at var(--fx, 50%) var(--fy, 45%)); transition: clip-path 1.5s cubic-bezier(.7, 0, .3, 1); }
+.cinema.is-iris .cinema-stage { clip-path: circle(0% at var(--fx, 50%) var(--fy, 45%)); }
+.cinema.is-iris .cinema-sub { opacity: 0; transition: opacity .6s ease; }
+.cinema-end { position: absolute; inset: 0; z-index: 4; margin: 0; display: grid; place-content: center; justify-items: center; gap: .2rem; pointer-events: none; opacity: 0; transition: opacity .9s ease; }
+.cinema-end span:first-child { font: 400 clamp(2.4rem, 7vw, 5.4rem)/1 var(--f-hindi); color: var(--c, var(--marigold)); }
+.cinema-end span:last-child { font: 400 clamp(1rem, 2.2vw, 1.6rem)/1 var(--f-display); letter-spacing: .5em; text-transform: uppercase; color: #e9e1d3; }
+.cinema.is-ended .cinema-end { opacity: 1; }
+@media (max-width: 560px) { .cinema-optical { width: 12px; left: 6px; } }
+@media (prefers-reduced-motion: reduce) {
+  .cinema-cam, .cinema-stage { transition: none; filter: none; }
+  .cinema.is-open:not(.is-rolling) .cinema-cam { filter: brightness(.6); }
+  .cinema-fx, .cinema-grain, .cinema-scratch, .cinema.is-leak .cinema-leak { animation: none; }
+  .cinema-glow, .cinema-optical { display: none; }
+  .cinema.is-iris .cinema-stage { clip-path: none; opacity: 0; }
+}
+html.motion-paused .cinema-grain, html.motion-paused .cinema-scratch, html.motion-paused .cinema-fx { animation: none; }

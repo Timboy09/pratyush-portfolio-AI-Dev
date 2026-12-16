@@ -4,6 +4,7 @@ import { DEFAULT_SCENE } from './characters.js';
 import { getVoice } from './voice.js';
 import { duck, sfx } from './sound.js';
 import { primeLoop, playLoop, stopLoop } from './loops.js';
+import { createDirector, grainTile, warmEar } from './director.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -11,7 +12,7 @@ const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const READ_RATE = 15; // characters per second when there is no audio to follow
 const SPOKEN_CAP = 500; // the voice endpoint speaks at most this many characters
 
-let run = 0, audio = null, raf = 0, ducking = false, stopProjector = () => {};
+let run = 0, audio = null, raf = 0, ducking = false, stopProjector = () => {}, director = null, endTimer = 0;
 
 /** Words grouped into subtitle lines. *Narration* is shown but carries no speaking time. */
 function cues(text) {
@@ -38,8 +39,9 @@ function renderLine(box, line) {
   box.textContent = '';
   line.forEach((x) => {
     const s = document.createElement('span');
-    s.textContent = `${x.w} `;
+    s.textContent = x.w;
     if (x.em) s.className = 'sub-em';
+    else if (/!["'”)]*$/.test(x.w)) s.className = 'sub-hit';
     x.el = s;
     box.append(s);
   });
@@ -51,6 +53,8 @@ function stop() {
   if (audio) { audio.pause(); audio = null; }
   if (ducking) { duck(false); ducking = false; }
   stopProjector(); stopProjector = () => {};
+  director?.stop();
+  clearTimeout(endTimer);
   const v = document.querySelector('#cinema .cinema-loop');
   if (v) { stopLoop(v); v.classList.remove('is-live'); }
 }
@@ -64,6 +68,7 @@ export async function playScene(c, text, body) {
   stop();
   const id = run;
   const d = $('#cinema');
+  warmEar();
   const set = c.scene ? c : DEFAULT_SCENE;
   const img = $('.cinema-bg', d);
   const loop = $('.cinema-loop', d);
@@ -85,14 +90,19 @@ export async function playScene(c, text, body) {
   sub.textContent = '';
   const status = $('.cinema-status', d);
   status.textContent = 'Projector warming up…';
-  d.classList.remove('is-rolling', 'is-ended');
+  d.classList.remove('is-rolling', 'is-ended', 'is-iris');
   d.style.setProperty('--c', c.color || '#e8261b');
+  // the iris closes on the character: use the same focal point as the framing
+  const [fx = '50%', fy = '45%'] = String(set.loop ? set.loopPos : set.scenePos || '50% 45%').split(/\s+/);
+  d.style.setProperty('--fx', fx); d.style.setProperty('--fy', fy);
+  d.classList.remove('is-leak'); void d.offsetWidth; d.classList.add('is-leak');
   if (!d.open) d.showModal();
   d.classList.add('is-open');
   if (set.loop) playLoop(loop, true);
   sfx.clap();
   setTimeout(() => sfx.whoosh(), 180);
   stopProjector = sfx.projector(0.05);
+  director.start();
 
   const { lines, total } = cues(text);
   const voiceP = getVoice(`${c.id}::${text}`, body).catch(() => null);
@@ -110,6 +120,7 @@ export async function playScene(c, text, body) {
     await new Promise((r) => { audio.addEventListener('loadedmetadata', r, { once: true }); audio.addEventListener('error', r, { once: true }); });
     const spoken = Math.min(total, SPOKEN_CAP);
     if (Number.isFinite(audio.duration) && audio.duration > 0 && spoken) secPerUnit = audio.duration / spoken;
+    director.listen(audio);
     duck(true); ducking = true;
     let endedAt = 0;
     audio.addEventListener('ended', () => { endedAt = performance.now(); if (ducking) { duck(false); ducking = false; } });
@@ -129,11 +140,19 @@ export async function playScene(c, text, body) {
     const t = clock() / secPerUnit; // in weight units
     let i = lines.findIndex((_, k) => t < lineEnd(k));
     if (i === -1) i = lines.length - 1;
-    if (i !== li) { li = i; renderLine(sub, lines[i]); sub.classList.remove('sub-in'); void sub.offsetWidth; sub.classList.add('sub-in'); }
-    lines[i].forEach((x) => x.el.classList.toggle('on', x.at <= t + 0.01));
-    if (clock() >= total * secPerUnit + 1.5 && (!audio || audio.ended)) { // hold the last line briefly
-      d.classList.add('is-ended');
+    if (i !== li) {
+      li = i; renderLine(sub, lines[i]); sub.classList.remove('sub-in'); void sub.offsetWidth; sub.classList.add('sub-in');
+      if (i > 0) director.cut(lines[i].map((x) => x.w).join(' '));
+    }
+    lines[i].forEach((x) => {
+      const on = x.at <= t + 0.01;
+      if (on && !x.el.classList.contains('on')) { x.el.classList.add('on'); if (!x.em) director.beat(/[!?]/.test(x.w)); }
+    });
+    if (clock() >= total * secPerUnit + 1.5 && (!audio || audio.ended)) { // hold the last line briefly, then iris out
+      d.classList.add('is-iris');
       status.textContent = 'The End';
+      sfx.whoosh?.();
+      endTimer = setTimeout(() => { if (id === run) { d.classList.add('is-ended'); director.stop(); } }, reduce() ? 200 : 1500);
       return;
     }
     raf = requestAnimationFrame(tick);
@@ -143,7 +162,9 @@ export async function playScene(c, text, body) {
 
 export function initCinema(replay) {
   const d = $('#cinema');
-  d.addEventListener('close', () => { stop(); d.classList.remove('is-open', 'is-rolling', 'is-ended'); });
+  director = createDirector(d);
+  d.style.setProperty('--grain', `url(${grainTile()})`);
+  d.addEventListener('close', () => { stop(); d.classList.remove('is-open', 'is-rolling', 'is-ended', 'is-iris', 'is-leak'); });
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   $('.cinema-close', d).addEventListener('click', () => d.close());
   $('.cinema-again', d).addEventListener('click', () => replay?.());

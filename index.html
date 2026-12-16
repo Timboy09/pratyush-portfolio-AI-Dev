@@ -233,10 +233,20 @@
 
   <dialog class="cinema" id="cinema" aria-labelledby="cinema-name">
     <div class="cinema-frame">
-      <img class="cinema-bg" alt="" decoding="async" />
-      <video class="cinema-bg cinema-loop" aria-hidden="true" muted loop playsinline preload="none"></video>
-      <div class="cinema-fx" aria-hidden="true"></div>
+      <div class="cinema-stage" aria-hidden="true">
+        <div class="cinema-cam">
+          <img class="cinema-bg" alt="" decoding="async" />
+          <video class="cinema-bg cinema-loop" muted loop playsinline preload="none"></video>
+        </div>
+        <div class="cinema-glow"></div>
+        <div class="cinema-fx"></div>
+        <div class="cinema-grain"></div>
+        <i class="cinema-scratch"></i>
+        <div class="cinema-leak"></div>
+      </div>
+      <canvas class="cinema-optical" aria-hidden="true" width="40" height="300"></canvas>
       <p class="cinema-card"><span class="cinema-hi" lang="hi"></span><span class="cinema-name" id="cinema-name"></span></p>
+      <p class="cinema-end" aria-hidden="true"><span lang="hi">समाप्त</span><span>The End</span></p>
       <p class="cinema-sub" aria-hidden="true"></p>
       <p class="sr-only cinema-sr"></p>
       <div class="cinema-bar">

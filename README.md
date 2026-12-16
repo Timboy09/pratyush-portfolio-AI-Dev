@@ -13,7 +13,7 @@
 | **Hero billboard** | Hand-lettered poster type, procedural Bombay skyline, canvas rain, neon, parallax | – |
 | **Now Showing** | 4 painted posters on a scroll-pinned rail, each a **living painting**: WebGL depth parallax from a Depth Anything V2 map | – |
 | **Live Booth** | The character's world loops behind the glass (Veo 3.1). Streaming chat with the Kirdaar characters, first-token telemetry, tier-3 **memory** panel, 🔊 **voice** per character, 🎙 speech input | ✅ |
-| **Cinema Mode** | 🎬 on any reply: letterboxed scene over the character's living loop, title card, voice and word-timed subtitles | ✅ |
+| **Cinema Mode** | 🎬 on any reply: a directed scene over the character's living loop. A virtual camera cuts to a new shot on each line and punches in on exclamations. The light breathes with the character's real voice (Web Audio analyser). Also: rack focus off the title card, grain, gate weave, scratches, a light leak, an optical-soundtrack strip printed from the voice, kinetic word-timed subtitles, and an iris-out to समाप्त | ✅ |
 | **Censor Board** | Any reply → LLM-as-judge with anchored rubrics → a film-censor certificate | ✅ |
 | **The Machine** | A film strip of 10 painted frames, one per layer: persona cards → memory → guards → evals → SFT → DPO → vLLM → metrics → voice → living paintings (with a painting/depth wipe) | – |
 | **Character Factory** | One line of idea → persona card + generated poster + voice → chat with them | ✅ |
