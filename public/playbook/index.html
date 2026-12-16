@@ -200,9 +200,28 @@ em.q { font-style: normal; color: var(--marigold); }
 .end .fin .hi { font-size: 30pt; }
 .end .fin .display { font-size: 20pt; letter-spacing: .4em; text-shadow: none; margin-left: .4em; }
 .end .fin small { margin-top: 2mm; font: 400 6.6pt/1 var(--f-mono); letter-spacing: .25em; text-transform: uppercase; color: var(--paper-dim); }
+/* screen-only chrome: a back link and the PDF download */
+.pb-bar { display: none; }
+@media screen {
+  .pb-bar { position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem 1.2rem; margin: -12mm 0 10mm;
+    background: rgb(5 4 9 / .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgb(245 179 66 / .25);
+    font: 500 11px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; }
+  .pb-bar a { color: #f1e6d0; text-decoration: none; }
+  .pb-bar a:hover { color: #ffb21a; }
+  .pb-bar .pb-dl { padding: .65rem 1rem; border: 1px solid #ffb21a; color: #ffb21a; border-radius: 999px; }
+  .pb-bar .pb-dl:hover { background: #ffb21a; color: #050409; }
+  .pb-bar a:focus-visible { outline: 2px solid #ffb21a; outline-offset: 3px; }
+  @media (max-width: 860px) { .sheet { zoom: var(--fit, 1); } }
+}
 </style>
 </head>
 <body>
+<nav class="pb-bar" aria-label="Playbook"><a href="/">← CineMachine</a><a class="pb-dl" href="CineMachine-What-Makes-It-Work.pdf" download>Download PDF ↓</a></nav>
+<script>
+  // phones: scale the A4 sheets to fit the screen instead of scrolling sideways
+  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(1, (innerWidth - 16) / 794).toFixed(3));
+  fit(); addEventListener('resize', fit);
+</script>
 
 <!-- ======================= 1. COVER ======================= -->
 <section class="sheet cover">

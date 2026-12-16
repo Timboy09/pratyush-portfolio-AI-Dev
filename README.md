@@ -23,6 +23,7 @@
 - **Backend:** Vercel Functions (`/api/*`, Web `Request`/`Response`), Gemini 3.1 Flash-Lite (chat and JSON), Gemini TTS, model fallback chains, per-IP rate limits
 - **Engine:** prompts and rubrics ported from [Kirdaar](https://github.com/Timboy09/Kirdaar), my open-source character engine
 - **Art:** Nano Banana 3 via Ekly, one locked style prompt, reference-image consistency (see `docs/STORYBOARD.md`)
+- **The playbook:** what makes it work, at [/playbook/](https://cinemachine.vercel.app/playbook/) (PDF there too); roadmap in `docs/NEXT.md`
 - **Living paintings:** Depth Anything V2 (ONNX, run offline) → depth maps; one shared WebGL renderer does inverse-parallax mapping for every painting; Veo 3.1 loops with first frame = last frame, H.264 + VP9, lazy and on-screen only
 
 ## Accessibility and performance
