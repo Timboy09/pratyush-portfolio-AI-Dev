@@ -73,14 +73,3 @@ The paintings now move, in two ways.
 ## Next frames worth generating
 - A painted portrait for each Factory character (the `/api/poster` endpoint is ready; set `ENABLE_IMAGES=1` once your Gemini project has billing)
 - A 5-second looping "rain on the billboard" video for the hero (Ekly video models), as a poster-frame-first enhancement
-
-## Voices: pre-recorded openings
-
-Each built-in character's opening line is pre-recorded with Gemini 3.8 Flash TTS through Ekly. The delivery note goes in its own `delivery` field, so it can never be spoken. The files are served from `public/voice/*.mp3` (64 kbps mono, about 400 KB in total) and played instantly, with no API quota. Live replies still go through `/api/voice`.
-
-| Character | Voice | Generation | Credits |
-|---|---|---|---|
-| Raghu Bhai | Algenib | ff6ac262-0dd2-455c-a2c6-74cdefc7aa4c | 0.14 |
-| Pandit | Gacrux | 90cf22ba-03c7-4704-8fba-41cd07ada7e6 | 0.19 |
-| Kaala | Fenrir | 05c83570-e611-42a9-917e-6f892d30922b | 0.18 |
-| Coach Simran | Laomedeia | a0b3f622-409e-4c4d-bc7f-779bfdb56ced | 0.13 |
