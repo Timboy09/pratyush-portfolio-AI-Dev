@@ -17,7 +17,7 @@
 ## Stack
 - **Frontend:** Vite, vanilla JS, CSS scroll-driven animations (with `@supports` and static fallbacks), self-hosted fonts (Anton, Yatra One, Rozha One, Space Grotesk, JetBrains Mono)
 - **Backend:** Vercel Functions (`/api/*`, Web `Request`/`Response`), Gemini 3.1 Flash-Lite (chat and JSON), Gemini TTS, model fallback chains, per-IP rate limits
-- **Engine:** prompts and rubrics ported from [Kirdaar](https://github.com/), my open-source character engine (TODO: set the repo URL in `src/js/config.js`)
+- **Engine:** prompts and rubrics ported from [Kirdaar](https://github.com/Timboy09/Kirdaar), my open-source character engine
 - **Art:** Nano Banana 3 via Ekly, one locked style prompt, reference-image consistency (see `docs/STORYBOARD.md`)
 
 ## Accessibility and performance
