@@ -28,8 +28,8 @@ The primary voice model, `gemini-3.1-flash-tts-preview`, allows **10 lines per d
 ## 3. What shipped
 
 **1. Studio takes (`public/voice/`, `src/js/studio.json`)**
-- 14 fixed lines are recorded once: the six New Faces openings, the six Screen Test scenes, Pandit's opening and Coach's opening.
-- Bhai's and Kaala's openings are recorded on their locked model (`gemini-3.1-flash-tts-preview`) when its daily quota allows; until then they speak through the API as before.
+- 16 fixed lines are recorded once: the six New Faces openings, the six Screen Test scenes, and the openings of all four main-stage characters.
+- Bhai's, Kaala's and Coach's openings were recorded on their locked model (`gemini-3.1-flash-tts-preview`) only, and checked against a transcript.
 - Every Live take was checked against its own transcript (word ratio 0.9–1.12). Long scenes that stopped halfway were recorded shot by shot and joined.
 - `getVoice()` plays the studio take when one exists. In a browser test with the API blocked, the scenes played with **0** calls to `/api/voice`.
 - If a line in `nf-data.js` changes, its take no longer matches and the site falls back to live voice until the take is re-recorded.
