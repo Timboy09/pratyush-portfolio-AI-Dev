@@ -1,6 +1,7 @@
 // The Live Booth: streaming chat + long-term memory + voice + AI Censor Board.
 import { CHARACTERS, DEFAULT_SCENE } from './characters.js';
-import { getVoice, markReady, prewarm, VU } from './voice.js';
+import { getVoice, markReady, prewarm, voiceStatus, VU } from './voice.js';
+import { chatSlate } from './slate.js';
 import { playScene, initCinema } from './cinema.js';
 import { duck, sfx } from './sound.js';
 import { primeLoop, playLoop, stopLoop, initLoops } from './loops.js';
@@ -55,6 +56,9 @@ function richText(el, text) {
   });
 }
 
+/** A reply's scene number on the slate: its place among the character's replies. */
+const sceneNo = (c, idx) => c.messages.slice(0, idx + 1).filter((m) => m.role === 'assistant').length;
+
 function bubble(msg, idx) {
   const c = state.cast.get(state.active);
   const li = document.createElement('li');
@@ -77,7 +81,9 @@ function bubble(msg, idx) {
       if (btn.dataset.act === 'judge') judge(btn, idx);
     });
     li.append(tools);
-    markReady(tools.querySelector('[data-act="voice"]'), `${c.id}::${msg.content}`, { ...payload(c), text: msg.content });
+    const vKey = `${c.id}::${msg.content}`, vBody = { ...payload(c), text: msg.content };
+    markReady(tools.querySelector('[data-act="voice"]'), vKey, vBody);
+    chatSlate(li, voiceStatus(vKey, vBody), { scene: sceneNo(c, idx) });
   }
   return li;
 }
@@ -200,7 +206,11 @@ async function voice(btn, idx) {
   btn.disabled = true; btn.classList.add('is-recording'); label.textContent = 'In the booth';
   if (!btn.querySelector('.vu')) btn.insertAdjacentHTML('beforeend', VU);
   try {
-    const url = await getVoice(`${c.id}::${text}`, { ...payload(c), text });
+    const vKey = `${c.id}::${text}`, vBody = { ...payload(c), text };
+    const pending = getVoice(vKey, vBody);
+    const li = btn.closest('li');
+    if (li && !li.querySelector(':scope > .slate')) chatSlate(li, voiceStatus(vKey, vBody), { scene: sceneNo(c, idx) });
+    const url = await pending;
     const audio = new Audio(url);
     state.audio = audio;
     btn.classList.replace('is-recording', 'is-playing'); btn.classList.add('is-ready');

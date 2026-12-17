@@ -93,6 +93,12 @@ GEMINI_API_KEY=... node scripts/studio-takes.mjs --prune  # also delete takes no
 - The locked cast is never pre-recorded: their TTS quota is spent only on lines someone asks to hear.
 - While a line is recording or playing, the button shows a small level meter ("In the booth" / "Playing"). It is still when the visitor prefers reduced motion.
 
+**3. The wait, played as a film set (`src/js/slate.js`)**
+- **In the chat:** while a reply's voice records, a small slate sits under it: clapper, `SC 2 · TK 1`, a blinking REC and a running timecode (MM:SS:FF at 24 fps). When the take lands, the clapper shuts, the slate reads **Print it ✓**, then folds into the ready dot. A failed take reads `NG · try Hear again`.
+- **In the scene player:** if the voice isn't in after the title card, a full slate drops in under the name (Prod. CineMachine, scene, take, artist, director Pratyush Singh, date, timecode). The status line runs the set call: *Roll sound… Speed… Camera rolling… Mark it*. When the take lands: **Action!**, the clap, and the scene rolls. If the take is already in, none of this shows and nothing is delayed.
+- The slate's clock carries on through re-renders, because each take remembers when it started recording. It is decorative (`aria-hidden`); the button and the status line carry the real state.
+- With reduced motion: no clapper movement or blinking, and the clock ticks once a second.
+
 ## Sources
 
 - Rate limits, Gemini API: https://ai.google.dev/gemini-api/docs/rate-limits

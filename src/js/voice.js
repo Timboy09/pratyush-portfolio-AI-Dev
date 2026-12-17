@@ -5,6 +5,16 @@
 import STUDIO from './studio.json';
 
 const cache = new Map();
+const started = new Map(); // key -> performance.now() when recording began (keeps a slate's clock steady across re-renders)
+const settled = new Set(); // keys whose take is in
+
+/** Where a line's voice stands: 'ready' (studio take or recorded), 'recording' (with its promise and start time) or 'none'. */
+export function voiceStatus(key, body) {
+  if (body?.persona && STUDIO[`${body.persona}::${body.text}`]) return { state: 'ready' };
+  if (settled.has(key)) return { state: 'ready' };
+  if (cache.has(key)) return { state: 'recording', promise: cache.get(key), since: started.get(key) };
+  return { state: 'none' };
+}
 
 // Cards on the free Live engine (engine: 'live' in api/_lib). Their replies start recording in the
 // background as soon as the text lands, so 🔊 is usually ready by the time anyone clicks it. The
@@ -32,12 +42,13 @@ export function getVoice(key, body) {
   const take = body?.persona && STUDIO[`${body.persona}::${body.text}`];
   if (take) return Promise.resolve(take);
   if (cache.has(key)) return cache.get(key);
+  started.set(key, performance.now());
   const p = (async () => {
     const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Voice failed');
     return URL.createObjectURL(await res.blob());
   })();
   cache.set(key, p);
-  p.catch(() => cache.delete(key));
+  p.then(() => settled.add(key), () => { cache.delete(key); started.delete(key); });
   return p;
 }

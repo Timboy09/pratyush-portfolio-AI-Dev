@@ -6,6 +6,7 @@
 //  - light follows mood: each shot carries its own grade
 //  - the listener is in the frame: close-ups are painted over the visitor's shoulder
 import { getVoice } from './voice.js';
+import { rollCall } from './slate.js';
 import { duck, sfx } from './sound.js';
 import { createDirector, grainTile, warmEar } from './director.js';
 
@@ -116,7 +117,8 @@ export async function playScene(face, shots, title = '') {
   const voiceP = getVoice(`nf:${face.id}::${text}`, { persona: face.id, text }).catch(() => null);
   await sleep(reduce() ? 300 : 1900); // title card
   if (id !== run) return;
-  const url = await voiceP;
+  const take = Number(/take (\d+)/i.exec(title)?.[1]) || 1;
+  const url = await rollCall(d, status, voiceP, { scene: 1, take, name: face.name, alive: () => id === run });
   if (id !== run) return;
   d.classList.add('is-rolling');
 
@@ -183,7 +185,7 @@ export function initScreenTest() {
   d = $('#cinema');
   director = createDirector(d);
   d.style.setProperty('--grain', `url(${grainTile()})`);
-  d.addEventListener('close', () => { stop(); d.classList.remove('is-open', 'is-rolling', 'is-ended', 'is-iris', 'is-leak'); });
+  d.addEventListener('close', () => { stop(); d.classList.remove('is-open', 'is-rolling', 'is-ended', 'is-iris', 'is-leak', 'is-slating'); d.querySelectorAll('.cine-slate').forEach((x) => x.remove()); });
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   $('.cinema-close', d).addEventListener('click', () => d.close());
   $('.cinema-again', d).addEventListener('click', () => last && playScene(last.face, last.shots, last.title));

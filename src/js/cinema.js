@@ -2,6 +2,7 @@
 // letterbox bars, a title card, the character's real voice and word-timed subtitles.
 import { DEFAULT_SCENE } from './characters.js';
 import { getVoice } from './voice.js';
+import { rollCall } from './slate.js';
 import { duck, sfx } from './sound.js';
 import { primeLoop, playLoop, stopLoop } from './loops.js';
 import { createDirector, grainTile, warmEar } from './director.js';
@@ -108,7 +109,9 @@ export async function playScene(c, text, body) {
   const voiceP = getVoice(`${c.id}::${text}`, body).catch(() => null);
   await sleep(reduce() ? 300 : 1700); // title card
   if (id !== run) return;
-  const url = await voiceP;
+  // still recording? play the wait as the set call, with a slate on screen
+  const scene = Math.max(1, (c.messages || []).filter((m) => m.role === 'assistant').length);
+  const url = await rollCall(d, status, voiceP, { scene, name: c.name, alive: () => id === run });
   if (id !== run) return;
   d.classList.add('is-rolling');
 
@@ -164,7 +167,7 @@ export function initCinema(replay) {
   const d = $('#cinema');
   director = createDirector(d);
   d.style.setProperty('--grain', `url(${grainTile()})`);
-  d.addEventListener('close', () => { stop(); d.classList.remove('is-open', 'is-rolling', 'is-ended', 'is-iris', 'is-leak'); });
+  d.addEventListener('close', () => { stop(); d.classList.remove('is-open', 'is-rolling', 'is-ended', 'is-iris', 'is-leak', 'is-slating'); d.querySelectorAll('.cine-slate').forEach((x) => x.remove()); });
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   $('.cinema-close', d).addEventListener('click', () => d.close());
   $('.cinema-again', d).addEventListener('click', () => replay?.());

@@ -385,3 +385,63 @@ html.motion-paused .cinema-grain, html.motion-paused .cinema-scratch, html.motio
 @keyframes vu { from { height: 25%; } to { height: 100%; } }
 @keyframes ready-in { from { transform: scale(0); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .vu b:nth-child(odd) { height: 70%; } }
+
+/* ---------- the slate: a voice take recording, played as a film set (src/js/slate.js) ---------- */
+.slate-clap { width: 1.25em; height: 1.05em; flex: none; overflow: visible; }
+.slate-clap rect, .slate-clap .slate-stick path:first-child { fill: #f4e7c9; }
+.slate-clap .slate-stripes { fill: none; stroke: #0b0912; stroke-width: 1.5; }
+.slate-stick { transform-origin: 2.4px 7.6px; transform: rotate(-16deg); }
+.is-print .slate-stick, .is-clap .slate-stick { transform: rotate(0deg); }
+.slate-rec { display: inline-flex; align-items: center; gap: .35em; color: #ff5a4a; }
+.slate-rec::before { content: ''; width: .5em; height: .5em; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+
+/* chat chip under a reply */
+.slate { display: inline-flex; align-items: center; gap: .6rem; justify-self: start; width: fit-content; margin-top: .15rem;
+  padding: .3rem .65rem .3rem .5rem; border-radius: 6px; background: #0b0912; border: 1px solid rgb(244 231 201 / .14);
+  font: 500 .66rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--paper-dim, #cbbfa4); font-variant-numeric: tabular-nums; }
+.slate-tc { color: #f4e7c9; min-width: 8ch; }
+.slate.is-print { border-color: rgb(31 224 207 / .55); color: var(--teal); }
+.slate.is-print .slate-rec, .slate.is-ng .slate-rec { display: none; }
+.slate.is-ng { color: #ff8a7a; }
+.slate.is-gone { opacity: 0; }
+
+/* scene player: the full slate on screen while the take records */
+.cine-slate { position: absolute; z-index: 6; left: 50%; bottom: calc(clamp(48px, 11%, 120px) + 3%); width: min(440px, 86vw);
+  transform: translateX(-50%); padding: 2.75rem .9rem .75rem; border-radius: 6px; background: #141018;
+  box-shadow: 0 18px 50px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(244 231 201 / .12); color: #f4e7c9; pointer-events: none;
+  font: 500 .68rem/1.2 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
+.cine-slate .cs-stick, .cine-slate .cs-base { position: absolute; left: .7rem; right: .7rem; height: .95rem; border-radius: 2px;
+  background: repeating-linear-gradient(-55deg, #f4e7c9 0 14px, #0b0912 14px 28px); box-shadow: inset 0 0 0 1px rgb(244 231 201 / .5); }
+.cine-slate .cs-base { top: 1.75rem; }
+.cine-slate .cs-stick { top: .7rem; transform-origin: 0 100%; transform: rotate(-14deg); background-position: 7px 0; }
+.cine-slate.is-clap .cs-stick { transform: rotate(0deg); top: .8rem; }
+.cine-slate dl { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border: 1px solid rgb(244 231 201 / .35); }
+.cine-slate dl > div { padding: .4rem .55rem; border: 1px solid rgb(244 231 201 / .18); min-width: 0; }
+.cine-slate .cs-2 { grid-column: span 2; }
+.cs-date { margin-left: auto; margin-right: 1rem; color: #9d93ad; }
+.cine-slate dt { font-size: .55rem; color: #9d93ad; margin-bottom: .2rem; }
+.cine-slate dd { margin: 0; font: 400 1rem/1.05 var(--f-display, 'Anton'), sans-serif; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cine-slate .cs-prod dd { color: var(--marigold); }
+.cs-tc { display: flex; align-items: center; margin: .6rem 0 0; }
+.cs-tc b { font: 600 1.25rem/1 var(--f-mono); letter-spacing: .06em; color: #ff5a4a; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgb(255 90 74 / .5); }
+.cine-slate.is-gone { opacity: 0; }
+@media (max-width: 560px) { .cine-slate dd { font-size: .85rem; } .cine-slate dl > div { padding: .35rem .4rem; } .cs-date { display: none; } .cs-tc { justify-content: space-between; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .slate { animation: slate-in .45s cubic-bezier(.2, 1.2, .4, 1) both; transition: opacity .5s ease, border-color .3s, color .3s; }
+  .slate-rec::before { animation: rec 1.1s steps(1) infinite; }
+  .slate-stick { transition: transform .12s cubic-bezier(.6, 0, 1, .4); }
+  .slate.is-print { animation: slate-print .35s ease-out; }
+  .cine-slate { animation: cine-slate-in .7s cubic-bezier(.2, 1.1, .3, 1) both; transition: opacity .45s ease, transform .45s cubic-bezier(.6, 0, .8, .4); }
+  .cine-slate .cs-stick { animation: stick-ready 2.4s ease-in-out infinite alternate; transition: transform .11s cubic-bezier(.6, 0, 1, .4), top .11s; }
+  .cine-slate.is-clap .cs-stick { animation: none; }
+  .cine-slate.is-clap { animation: cine-slate-clap .3s ease-out; }
+  .cine-slate.is-gone { transform: translate(-50%, 0) translateX(65vw) rotate(8deg); }
+  .cinema.is-slating .cinema-card { transform: translateY(-17%) scale(.86); transition: transform .8s cubic-bezier(.2, 1, .3, 1); }
+}
+@keyframes rec { 50% { opacity: .15; } }
+@keyframes slate-in { from { opacity: 0; transform: translateY(6px) rotate(-2deg); } }
+@keyframes slate-print { 40% { transform: scale(1.06); } }
+@keyframes cine-slate-in { from { opacity: 0; transform: translate(-50%, 40%) rotate(-5deg); } }
+@keyframes stick-ready { from { transform: rotate(-10deg); } to { transform: rotate(-20deg); } }
+@keyframes cine-slate-clap { 0% { box-shadow: 0 0 0 2px #fff, 0 18px 50px rgb(0 0 0 / .6); } 100% { box-shadow: 0 18px 50px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(244 231 201 / .12); } }

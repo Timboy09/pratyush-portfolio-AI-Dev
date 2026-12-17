@@ -1,7 +1,8 @@
 // Screen-test booth: talk to a New Face. Streams /api/chat, remembers facts through /api/memory
 // (same Kirdaar pipeline as the main stage), and any reply can be voiced or performed as a scene.
 import { faceById } from './nf-data.js';
-import { getVoice, markReady, prewarm, VU } from './voice.js';
+import { getVoice, markReady, prewarm, voiceStatus, VU } from './voice.js';
+import { chatSlate } from './slate.js';
 import { duck, sfx } from './sound.js';
 import { playScene, shotsFromReply } from './screentest.js';
 
@@ -20,6 +21,9 @@ function bubble(role, text = '') {
   return li;
 }
 
+/** A reply's scene number on the slate: its place among the replies in the log. */
+const sceneNo = (li) => [...li.parentElement.querySelectorAll('.nb-msg--them')].indexOf(li) + 1 || 1;
+
 function actions(li, text) {
   const face = faceById(cur);
   const bar = document.createElement('div');
@@ -33,7 +37,9 @@ function actions(li, text) {
     const idle = () => { b.classList.remove('is-recording', 'is-playing'); b.textContent = '🔊 Hear it'; b.disabled = false; };
     b.disabled = true; b.classList.add('is-recording'); b.innerHTML = `In the booth ${VU}`;
     try {
-      const url = await getVoice(key, body);
+      const pending = getVoice(key, body);
+      if (!li.querySelector(':scope > .slate')) chatSlate(li, voiceStatus(key, body), { scene: sceneNo(li) });
+      const url = await pending;
       const a = new Audio(url); speaking = a;
       duck(true);
       a.addEventListener('ended', () => { duck(false); idle(); }, { once: true });
@@ -45,6 +51,7 @@ function actions(li, text) {
   });
   li.append(bar);
   markReady(bar.querySelector('[data-a="voice"]'), key, body);
+  chatSlate(li, voiceStatus(key, body), { scene: sceneNo(li) });
 }
 
 function renderMemory() {
