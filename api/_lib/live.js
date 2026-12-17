@@ -14,9 +14,10 @@ const booth = (style) => 'You are a film voice actor in a recording booth. You n
   + 'Each message is a script line: perform it aloud exactly as written, word for word, in natural Hinglish, and then stop. '
   + `Direction for your character: ${style || 'natural and warm'}.`;
 
-function once(model, { text, voice, style, timeoutMs }) {
+function once(model, { text, voice, style, timeoutMs, transcript = false }) {
   return new Promise((resolve, reject) => {
     const chunks = [];
+    let said = '';
     let settled = false;
     const ws = new WebSocket(`${WS}?key=${encodeURIComponent(process.env.GEMINI_API_KEY || '')}`);
     const finish = (err) => {
@@ -24,19 +25,21 @@ function once(model, { text, voice, style, timeoutMs }) {
       settled = true; clearTimeout(timer);
       try { ws.close(); } catch { /* already closed */ }
       if (err) return reject(err);
-      resolve(Buffer.concat(chunks));
+      resolve(transcript ? { pcm: Buffer.concat(chunks), said: said.trim() } : Buffer.concat(chunks));
     };
     const timer = setTimeout(() => finish(new Error('live timeout')), timeoutMs);
     ws.onopen = () => ws.send(JSON.stringify({ setup: {
       model: `models/${model}`,
       generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
       systemInstruction: { parts: [{ text: booth(style) }] },
+      ...(transcript ? { outputAudioTranscription: {} } : {}),
     } }));
     ws.onmessage = async (ev) => {
       let m;
       try { m = JSON.parse(typeof ev.data === 'string' ? ev.data : Buffer.from(await ev.data.arrayBuffer()).toString()); } catch { return; }
       if (m.setupComplete) return ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text }] }], turnComplete: true } }));
       for (const p of m.serverContent?.modelTurn?.parts || []) if (p.inlineData?.data) chunks.push(Buffer.from(p.inlineData.data, 'base64'));
+      if (m.serverContent?.outputTranscription?.text) said += m.serverContent.outputTranscription.text;
       if (m.serverContent?.turnComplete) finish();
       if (m.error) finish(new Error(`live error ${JSON.stringify(m.error).slice(0, 160)}`));
     };
@@ -59,4 +62,10 @@ export async function speakLive({ text, voice, style }) {
     } catch (err) { lastErr = err; }
   }
   throw new HttpError(502, `Live voice unavailable: ${lastErr?.message || 'unknown'}`);
+}
+
+/** One take with its transcript, for the studio-takes script (scripts/studio-takes.mjs). */
+export async function liveTake({ model = LIVE_MODELS[0], text, voice, style }) {
+  const { pcm, said } = await once(model, { text, voice, style, timeoutMs: 90_000, transcript: true });
+  return { wav: pcmToWav(pcm, 24_000), secs: pcm.length / 48_000, said };
 }

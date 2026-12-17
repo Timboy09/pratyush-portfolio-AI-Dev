@@ -1,6 +1,7 @@
 // POST /api/voice { persona|custom, text } -> audio/wav
 // Cards with engine 'live' (New Faces, Pandit) speak through the free Live API and fall back to the
-// TTS chain; every other card uses the locked TTS chain exactly as before.
+// TTS chain. Every other card (Bhai, Kaala, Coach) keeps its locked TTS chain first and only uses the
+// Live engine, with the same voice, when that chain is out of free quota, so it never goes silent.
 import { speak } from './_lib/gemini.js';
 import { speakLive } from './_lib/live.js';
 import { clip, handle, rateLimit, readJSON } from './_lib/http.js';
@@ -19,6 +20,13 @@ export const POST = handle(async (request) => {
   if (p.engine === 'live') {
     try { out = { ...(await speakLive(line)), engine: 'live' }; } catch (err) { console.warn(err.message); }
   }
-  if (!out) out = { ...(await speak(line)), engine: 'tts' };
+  if (!out) {
+    try {
+      out = { ...(await speak(line)), engine: 'tts' };
+    } catch (err) {
+      if (p.engine === 'live') throw err;
+      try { out = { ...(await speakLive(line)), engine: 'live-fallback' }; } catch { throw err; }
+    }
+  }
   return new Response(out.bytes, { headers: { 'content-type': out.mime, 'cache-control': 'no-store', 'x-voice-engine': out.engine } });
 });

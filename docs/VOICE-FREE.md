@@ -28,8 +28,9 @@ The primary voice model, `gemini-3.1-flash-tts-preview`, allows **10 lines per d
 ## 3. What shipped
 
 **1. Studio takes (`public/voice/`, `src/js/studio.json`)**
-- All 13 fixed lines of the Live cast are recorded once: six openings, six Screen Test scenes, and Pandit's opening.
-- Every take was checked against its own transcript. Moni's scene kept stopping halfway, so it was recorded shot by shot and joined.
+- 14 fixed lines are recorded once: the six New Faces openings, the six Screen Test scenes, Pandit's opening and Coach's opening.
+- Bhai's and Kaala's openings are recorded on their locked model (`gemini-3.1-flash-tts-preview`) when its daily quota allows; until then they speak through the API as before.
+- Every Live take was checked against its own transcript (word ratio 0.9–1.12). Long scenes that stopped halfway were recorded shot by shot and joined.
 - `getVoice()` plays the studio take when one exists. In a browser test with the API blocked, the scenes played with **0** calls to `/api/voice`.
 - If a line in `nf-data.js` changes, its take no longer matches and the site falls back to live voice until the take is re-recorded.
 
@@ -38,7 +39,20 @@ The primary voice model, `gemini-3.1-flash-tts-preview`, allows **10 lines per d
 - The system instruction makes the model a booth actor: perform the line word for word, then stop, in the card's voice direction.
 - A duration check rejects cut-off or improvised takes. `gemini-4-live` is excluded because it rewrote one of Moni's lines.
 
-**Unchanged:** Bhai, Kaala and Coach still use the locked TTS chain, as before.
+**3. Locked cast never goes silent (`api/voice.js`)**
+- Bhai, Kaala and Coach keep the locked TTS chain first, with the same voices, delivery and model order.
+- Only when that chain fails (usually the free daily quota), the line is performed by the Live engine with the **same voice name and direction**. The response header `x-voice-engine` says which path spoke: `tts`, `live` or `live-fallback`.
+
+**4. Re-recording takes (`scripts/studio-takes.mjs`)**
+
+```bash
+GEMINI_API_KEY=... node scripts/studio-takes.mjs          # record any missing take
+GEMINI_API_KEY=... node scripts/studio-takes.mjs --prune  # also delete takes no longer used
+```
+
+- A take's file name hashes engine, voice, direction and text, so changing any of them makes a new take. Lines already recorded are skipped.
+- Live cards record on the Live models; locked cards record only on `gemini-3.1-flash-tts-preview`, never a substitute.
+- After recording: `npm run build`, commit `public/voice/` and `src/js/studio.json`.
 
 **Measured on this project, free tier:**
 
@@ -49,12 +63,9 @@ The primary voice model, `gemini-3.1-flash-tts-preview`, allows **10 lines per d
 
 ## 4. Open decisions
 
-1. **Bhai, Kaala, Coach.** Today they go silent after the daily quota. They could:
-   - (a) get studio takes for their fixed lines, recorded once with their *locked* engine. Same sound, and it needs only 4 lines of quota.
-   - (b) also fall back to the Live engine instead of going silent. Same voice names, but a different rendering.
-
-   Both need the owner's OK, because those voices are locked.
-2. **Streaming.** The Live API sends audio as it speaks. Streaming it to the browser would bring first sound down to about 1–3 s, instead of waiting for the whole line.
+1. ~~**Bhai, Kaala, Coach.**~~ Decided: both studio takes on the locked model and the Live fallback (see 3 and 4 above).
+2. **Reply latency.** A Live reply takes about 11–30 s before it plays, because the whole line is recorded first. Measured on a 59-word Pandit reply: recording sentence groups in parallel cut the wait from 29 s to 14 s. One 3.1 Live chunk came back cut off, so this needs the same transcript checks as the studio takes before it ships.
+3. **Streaming.** The Live API sends audio as it speaks. Streaming it to the browser would bring first sound down to about 1–3 s, instead of waiting for the whole line.
 
 ## 5. Risks
 
