@@ -2,7 +2,9 @@
 // Each scene follows the beat the iconic-scenes study found: setup (wide), turn (close, quiet), button (peak).
 const A = '/new-faces/art/';
 const D = '/new-faces/depth/';
-const art = (id, k) => ({ src: `${A}${id}-${k}.webp`, sm: `${A}${id}-${k}-sm.webp`, depth: `${D}${id}-${k}.webp` });
+// real pixel widths, so srcset picks the right file (world 2000/1000, close-ups 1600/800)
+const WIDTH = { world: [2000, 1000], tender: [1600, 800], peak: [1600, 800] };
+const art = (id, k) => ({ src: `${A}${id}-${k}.webp`, sm: `${A}${id}-${k}-sm.webp`, depth: `${D}${id}-${k}.webp`, w: WIDTH[k]?.[0], smW: WIDTH[k]?.[1] });
 
 export const RASAS = [
   { key: 'shringara', hi: 'शृंगार', en: 'Love', who: 'noor' },

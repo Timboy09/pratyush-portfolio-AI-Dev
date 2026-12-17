@@ -91,7 +91,7 @@ export async function playScene(face, shots, title = '') {
   kinds.forEach((k) => {
     const im = new Image();
     im.className = 'st-shot'; im.alt = ''; im.decoding = 'async'; im.dataset.k = k;
-    im.srcset = `${face[k].sm} 1000w, ${face[k].src} 2000w`; im.sizes = '100vw'; im.src = face[k].sm;
+    im.srcset = `${face[k].sm} ${face[k].smW || 1000}w, ${face[k].src} ${face[k].w || 2000}w`; im.sizes = '120vw'; im.src = face[k].sm;
     im.style.objectPosition = face[k].pos || '50% 45%';
     cam.append(im);
   });

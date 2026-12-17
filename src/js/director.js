@@ -4,6 +4,7 @@
 
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, k) => a + (b - a) * k;
+const OVER = 1.2, PAD = (OVER - 1) / 2; // camera layer size vs the frame; must match .cinema-cam in show.css
 
 // A small shot list. Each subtitle line cuts to the next; lines ending in "!" punch in.
 const SHOTS = [
@@ -89,13 +90,17 @@ export function createDirector(dialog) {
       const hx = Math.sin(t * 0.7) * 0.25 + Math.sin(t * 1.9 + 1) * 0.12;
       const hy = Math.cos(t * 0.53) * 0.2 + Math.sin(t * 2.3) * 0.1;
       const weave = Math.floor(t * 24) % 3 === 0 ? (Math.random() - 0.5) * 0.12 : 0;
-      const s = Math.min(1.2, cur.s + t * 0.0016 + punch + amp * 0.012);
+      const s = Math.min(OVER, cur.s + t * 0.0016 + punch + amp * 0.012);
       // keep the painting covering the frame: with the zoom anchored on the character (ox, oy),
       // a shift is safe only within [-(1-o)(s-1), o(s-1)]; stay 10% inside that
       const r = (s - 1) * 100 * 0.9;
       const room = (o, v) => Math.max(-(1 - o) * r, Math.min(o * r, v));
       const x = room(ox, cur.x + hx - px * 0.35), y = room(oy, cur.y + hy + weave - py * 0.25);
-      cam.style.transform = `translate3d(${x.toFixed(3)}%, ${y.toFixed(3)}%, 0) scale(${s.toFixed(4)})`;
+      // The camera layer is OVER x the frame with its origin at its top-left (see show.css). The shot we
+      // want is "scale s about the anchor (ox, oy), then move (x, y)% of the frame"; on the big layer that
+      // is translate(T) scale(s / OVER), with T in % of the layer's own size. s <= OVER, so it only shrinks.
+      const tx = (ox * (1 - s) + x / 100 + PAD) / OVER * 100, ty = (oy * (1 - s) + y / 100 + PAD) / OVER * 100;
+      cam.style.transform = `translate3d(${tx.toFixed(3)}%, ${ty.toFixed(3)}%, 0) scale(${(s / OVER).toFixed(5)})`;
     }
     drawOptical(amp);
     raf = requestAnimationFrame(frame);

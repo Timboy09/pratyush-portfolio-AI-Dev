@@ -68,8 +68,9 @@ html:not(.js) .leader, html.no-leader .leader { display: none; }
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(var(--ink) 0%, rgb(11 9 18 / .25) 16%, rgb(11 9 18 / .3) 80%, var(--ink) 100%), radial-gradient(ellipse at 50% 50%, transparent 35%, rgb(11 9 18 / .55));
 }
-.screen { grid-template-columns: minmax(0, 1fr); background: rgb(16 12 26 / .8); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
-.ticket { background: rgb(21 17 31 / .82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+/* solid tints, not backdrop blur: these sit over a playing video, which a backdrop blur would re-blur every frame */
+.screen { grid-template-columns: minmax(0, 1fr); background: rgb(16 12 26 / .88); }
+.ticket { background: rgb(21 17 31 / .9); }
 .tool--scene { color: var(--marigold); border: 1px solid rgb(255 178 26 / .45); white-space: nowrap; }
 .tool--scene:hover { background: rgb(255 178 26 / .12); }
 @media (prefers-reduced-motion: no-preference) {
@@ -108,8 +109,8 @@ html:not(.js) .leader, html.no-leader .leader { display: none; }
   .cinema-sub span.on { animation: word-on .42s cubic-bezier(.2, .8, .2, 1) both; }
   .cinema-sub .sub-hit.on { animation: word-hit .5s cubic-bezier(.3, 1.6, .4, 1) both; }
 }
-@keyframes word-on { from { opacity: .26; filter: blur(5px); translate: 0 .32em; } }
-@keyframes word-hit { 0% { opacity: .26; scale: .7; filter: blur(4px); } 60% { scale: 1.22; } 100% { scale: 1; } }
+@keyframes word-on { from { opacity: .26; translate: 0 .32em; } }
+@keyframes word-hit { 0% { opacity: .26; scale: .7; } 60% { scale: 1.22; } 100% { scale: 1; } }
 .cinema-sub .sub-em { font-style: italic; color: #ffd98a; }
 @media (prefers-reduced-motion: no-preference) { .cinema-sub.sub-in { animation: sub-in .35s ease both; } }
 @keyframes sub-in { from { opacity: 0; translate: -50% 8px; } }
@@ -319,10 +320,14 @@ video[data-loop].is-live { opacity: 1; }
 
 /* ---------- Cinema Mode: the Director's Cut ---------- */
 .cinema-stage { position: absolute; inset: 0; overflow: hidden; }
-.cinema-cam { position: absolute; inset: 0; will-change: transform; transform-origin: var(--fx, 50%) var(--fy, 45%); }
-/* rack focus: soft and dim under the title card, pulls sharp when the character speaks */
-.cinema-cam { filter: blur(0) brightness(calc(1 + var(--amp, 0) * .1)); transition: filter 1.6s cubic-bezier(.2, .7, .2, 1); }
-.cinema.is-open:not(.is-rolling) .cinema-cam { filter: blur(7px) brightness(.55); transition-duration: .4s; }
+/* The camera layer is laid out at 1.2x the frame and only ever scaled DOWN (director.js), so the GPU
+   never stretches a bitmap: the painting stays as sharp at full push-in as at rest. The default
+   transform shows the frame exactly (scale 1/1.2, offset by the 10% overhang). No filter on this
+   layer: a filter on a full-screen moving layer is re-rendered every frame. */
+.cinema-cam { position: absolute; inset: -10%; will-change: transform; transform-origin: 0 0; transform: translate(8.3333%, 8.3333%) scale(.83333); }
+/* house lights: dim under the title card and the slate, up when the character speaks (opacity only) */
+.cinema-stage::after { content: ''; position: absolute; inset: 0; z-index: 2; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s cubic-bezier(.2, .7, .2, 1); }
+.cinema.is-open:not(.is-rolling) .cinema-stage::after { opacity: .42; transition-duration: .4s; }
 /* practical light: a lamp in the character's colour that breathes with the voice */
 .cinema-glow { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(42% 52% at var(--fx, 50%) var(--fy, 45%), color-mix(in oklab, var(--c, #e8261b) 70%, #ffb347), transparent 70%);
@@ -353,8 +358,7 @@ video[data-loop].is-live { opacity: 1; }
 .cinema.is-ended .cinema-end { opacity: 1; }
 @media (max-width: 560px) { .cinema-optical { width: 12px; left: 6px; } }
 @media (prefers-reduced-motion: reduce) {
-  .cinema-cam, .cinema-stage { transition: none; filter: none; }
-  .cinema.is-open:not(.is-rolling) .cinema-cam { filter: brightness(.6); }
+  .cinema-stage, .cinema-stage::after { transition: none; }
   .cinema-fx, .cinema-grain, .cinema-scratch, .cinema.is-leak .cinema-leak { animation: none; }
   .cinema-glow, .cinema-optical { display: none; }
   .cinema.is-iris .cinema-stage { clip-path: none; opacity: 0; }

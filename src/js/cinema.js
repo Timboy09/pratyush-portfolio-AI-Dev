@@ -78,9 +78,9 @@ export async function playScene(c, text, body) {
     img.removeAttribute('srcset'); img.src = `/loops/${set.loop}.webp`;
     img.style.objectPosition = loop.style.objectPosition = set.loopPos;
     primeLoop(loop, set.loop);
-    loop.dataset.loopActive = '1';
+    loop.dataset.loopActive = '1'; loop.dataset.loopFull = '1';
   } else {
-    img.src = set.sceneSm; img.srcset = `${set.sceneSm} 1000w, ${set.scene} 2000w`;
+    img.src = set.sceneSm; img.sizes = '120vw'; img.srcset = `${set.sceneSm} 1000w, ${set.scene} 2000w`;
     img.style.objectPosition = set.scenePos;
     loop.dataset.loopActive = '0';
   }

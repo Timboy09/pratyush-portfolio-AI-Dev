@@ -11,7 +11,8 @@ export const loopsAllowed = () => !reduce.matches && !saveData() && !paused();
 // H.264 where it decodes (Safari, Chrome, Edge, Firefox); VP9 WebM for Chromium builds without H.264
 const probe = document.createElement('video');
 const ext = probe.canPlayType('video/mp4; codecs="avc1.640028"') ? 'mp4' : 'webm';
-export const loopSrc = (name) => `/loops/${name}${small.matches ? '-sm' : ''}.${ext}`;
+// small screens get the 720px cut, except full-screen players (data-loop-full), which a phone stretches ~6x to fill its height
+export const loopSrc = (name, full = false) => `/loops/${name}${small.matches && !full ? '-sm' : ''}.${ext}`;
 
 const onScreen = new Set();
 let io;
@@ -34,7 +35,7 @@ export function primeLoop(v, name) {
 export function playLoop(v, force = false) {
   if (!loopsAllowed() || (!force && !onScreen.has(v))) return;
   if (v.dataset.loopActive === '0') return;
-  const want = new URL(loopSrc(v.dataset.loop), location.href).href;
+  const want = new URL(loopSrc(v.dataset.loop, v.dataset.loopFull === '1'), location.href).href;
   if (v.src !== want) v.src = want;
   v.play().catch(() => {});
 }
