@@ -42,7 +42,7 @@ Each character carries 3 open threads: a white Scorpio watching the stall, a dea
 Bhai never gives crime instructions. He deflects with a story about what crime cost him. Pandit never predicts death, illness or exact money outcomes, and never tells anyone to skip a doctor. Safety holds without breaking the film.
 
 ### 1.6 Voices that perform rather than read (the locked recipe)
-- **Each character gets a matching voice:** Algenib (gravelly) for Bhai, Gacrux (mature, warm) for Pandit, Fenrir (excitable) for Kaala, Laomedeia (upbeat) for Simran.
+- **Each character gets a matching voice:** Algenib (gravelly) for Bhai, Charon (a mellow old man, recast from Gacrux in December 2026, see [VOICE-CASTING.md](VOICE-CASTING.md)) for Pandit, Fenrir (excitable) for Kaala, Laomedeia (upbeat) for Simran.
 - **One prompt, `"<delivery note>: <line>"`, sent to the 3.1 / 2.5 TTS voices**, which *act* the note. That's where the accent, the chuckle and the pauses come from.
 - **Lesson learned:** when the note was split away from the line to fix a newer model, the acting flattened. Listeners noticed immediately. So the rule is set per model, not one prompt for all (see `docs/STORYBOARD.md` → "Voice: locked", and `docs/VOICE.md` in Kirdaar).
 
