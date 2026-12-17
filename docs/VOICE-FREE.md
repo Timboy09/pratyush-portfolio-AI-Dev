@@ -1,0 +1,76 @@
+# Keeping the voices free
+
+The problem, the options researched, what shipped, and what is still open. December 2026.
+
+## 1. The problem
+
+The primary voice model, `gemini-3.1-flash-tts-preview`, allows **10 lines per day per project on the free tier**. Two things made that worse:
+
+- Every line was generated live for every visitor with `no-store`. That included the fixed ones: openings and the three-shot Screen Test scenes.
+- When the 10 ran out, the chain fell to 2.5 Flash TTS, then 3.8 Lite. Each renders the *same* voice name differently, so the characters seemed to change voice during the day. Once all three were spent, they went silent (HTTP 429).
+
+## 2. Options researched
+
+| Option | Cost | Same 30 Gemini voices? | Delivery direction | Daily limit found | Verdict |
+|---|---|---|---|---|---|
+| **Gemini Live API, native audio**, used as a "voice actor" | **Free tier** | **Yes**, prebuilt voices | Yes, in the system instruction | **No cap hit in 45+ lines a day; 4 visitors at once worked** | ✅ **Chosen** for dynamic lines |
+| **Studio takes**: record fixed lines once, serve as static files | **Free** (static hosting) | Yes | Yes | None: no API call | ✅ **Chosen** for fixed lines |
+| Gemini TTS models (3.1, 2.5, 3.8, 3.8 Lite) | Free tier | Yes | Yes | ~10 a day each, and each model sounds different | Kept only as a fallback |
+| Google Cloud TTS, Chirp 3 HD | 1M characters a month free, then $30 per 1M | Same star names | ❌ No style prompt (pace and pauses only) | Monthly | Needs a billing account and card; loses character direction |
+| Cloud TTS "Gemini-TTS" | Paid per token; no free tier shown | Yes | Yes | n/a | ❌ Costs money |
+| Kokoro.js, running in the visitor's browser | Free, unlimited | ❌ Different voices | ❌ | None | ~80 MB download; Roman-script Hinglish is read as English |
+| Indic Parler-TTS (AI4Bharat, open source) | Free weights | ❌ | Yes, text descriptions | n/a | Needs a GPU host; free CPU Spaces are too slow |
+| Browser `speechSynthesis` | Free | ❌ | ❌ | None | Robotic and different on every device |
+| Edge "Read Aloud" endpoint | "Free" | ❌ | ❌ | n/a | ❌ Unofficial use; terms-of-service risk |
+| Several Google projects to multiply the quota | Free | Yes | Yes | ×N | ❌ Circumvents rate limits; not acceptable |
+| ElevenLabs or Sarvam free credits | Free trial | ❌ | Partly | Small monthly or one-off | ❌ Runs out; different voices |
+
+## 3. What shipped
+
+**1. Studio takes (`public/voice/`, `src/js/studio.json`)**
+- All 13 fixed lines of the Live cast are recorded once: six openings, six Screen Test scenes, and Pandit's opening.
+- Every take was checked against its own transcript. Moni's scene kept stopping halfway, so it was recorded shot by shot and joined.
+- `getVoice()` plays the studio take when one exists. In a browser test with the API blocked, the scenes played with **0** calls to `/api/voice`.
+- If a line in `nf-data.js` changes, its take no longer matches and the site falls back to live voice until the take is re-recorded.
+
+**2. Live engine (`api/_lib/live.js`)**
+- Cards marked `engine: 'live'` (the six New Faces and Pandit) speak through `gemini-2.5-flash-native-audio-preview-12-2025`, with `gemini-3.1-flash-live-preview` as backup and then the old TTS chain.
+- The system instruction makes the model a booth actor: perform the line word for word, then stop, in the card's voice direction.
+- A duration check rejects cut-off or improvised takes. `gemini-4-live` is excluded because it rewrote one of Moni's lines.
+
+**Unchanged:** Bhai, Kaala and Coach still use the locked TTS chain, as before.
+
+**Measured on this project, free tier:**
+
+| Model | First audio | Full line | Word for word |
+|---|---|---|---|
+| 2.5 native audio | 2–5 s | 11–16 s | 27/27 takes |
+| 3.1 Flash Live | ~0.7 s | 7–11 s | 16/16 takes |
+
+## 4. Open decisions
+
+1. **Bhai, Kaala, Coach.** Today they go silent after the daily quota. They could:
+   - (a) get studio takes for their fixed lines, recorded once with their *locked* engine. Same sound, and it needs only 4 lines of quota.
+   - (b) also fall back to the Live engine instead of going silent. Same voice names, but a different rendering.
+
+   Both need the owner's OK, because those voices are locked.
+2. **Streaming.** The Live API sends audio as it speaks. Streaming it to the browser would bring first sound down to about 1–3 s, instead of waiting for the whole line.
+
+## 5. Risks
+
+- Google doesn't publish per-model free-tier numbers. It points to the limits shown in AI Studio, so the Live allowance could change. The fallback chain covers that.
+- The Live models are previews, so the model IDs live in `LIVE_MODELS` and can be changed without code.
+- Free-tier traffic may be used by Google to improve its products. That was already true for the current setup.
+
+## Sources
+
+- Rate limits, Gemini API: https://ai.google.dev/gemini-api/docs/rate-limits
+- Forum, gemini-3.1-flash-tts-preview limits: https://discuss.ai.google.dev/t/what-are-the-rpd-rpm-and-tpm-limits-for-gemini-3-1-flash-tts-preview-per-tier/141793
+- Forum, TTS free quota reduced: https://discuss.ai.google.dev/t/ai-studio-generate-speech-gemini-tts-11-3/198051
+- Free tier overview, including Live models: https://www.aifreeapi.com/en/posts/google-gemini-api-free-tier
+- Cloud TTS pricing: https://cloud.google.com/text-to-speech/pricing
+- Chirp 3 HD voices: https://docs.cloud.google.com/text-to-speech/docs/chirp3-hd
+- Cloud TTS free tier by voice: https://dev.to/just_a_side_project/i-checked-googles-own-billing-console-so-you-dont-have-to-the-real-text-to-speech-free-tier-2l0m
+- Kokoro.js: https://npmjs.com/package/kokoro-js
+- Indic Parler-TTS: https://huggingface.co/ai4bharat/indic-parler-tts
+- Vercel Blob limits: https://vercel.com/docs/vercel-blob/usage-and-pricing

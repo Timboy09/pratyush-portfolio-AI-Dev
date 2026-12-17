@@ -1,5 +1,8 @@
-// POST /api/voice { persona|custom, text } -> audio/wav   (Gemini TTS)
+// POST /api/voice { persona|custom, text } -> audio/wav
+// Cards with engine 'live' (New Faces, Pandit) speak through the free Live API and fall back to the
+// TTS chain; every other card uses the locked TTS chain exactly as before.
 import { speak } from './_lib/gemini.js';
+import { speakLive } from './_lib/live.js';
 import { clip, handle, rateLimit, readJSON } from './_lib/http.js';
 import { resolvePersona } from './_lib/personas.js';
 import { HttpError } from './_lib/gemini.js';
@@ -11,6 +14,11 @@ export const POST = handle(async (request) => {
   if (!p) throw new HttpError(400, 'Unknown character');
   const text = clip(String(b.text || '').replace(/\*[^*]*\*/g, ' ').replace(/\s+/g, ' ').trim(), 500);
   if (!text) throw new HttpError(400, 'Nothing to say');
-  const { bytes, mime } = await speak({ text, voice: p.voice, style: p.voiceStyle });
-  return new Response(bytes, { headers: { 'content-type': mime, 'cache-control': 'no-store' } });
+  const line = { text, voice: p.voice, style: p.voiceStyle };
+  let out;
+  if (p.engine === 'live') {
+    try { out = { ...(await speakLive(line)), engine: 'live' }; } catch (err) { console.warn(err.message); }
+  }
+  if (!out) out = { ...(await speak(line)), engine: 'tts' };
+  return new Response(out.bytes, { headers: { 'content-type': out.mime, 'cache-control': 'no-store', 'x-voice-engine': out.engine } });
 });

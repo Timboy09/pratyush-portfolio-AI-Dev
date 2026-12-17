@@ -128,7 +128,7 @@ export async function image({ prompt, aspect = '3:4' }) {
   return { b64: inline.data, mime: inline.mimeType };
 }
 
-function pcmToWav(pcm, rate, channels = 1, bits = 16) {
+export function pcmToWav(pcm, rate, channels = 1, bits = 16) {
   const h = new DataView(new ArrayBuffer(44));
   const w = (o, s) => [...s].forEach((c, i) => h.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF'); h.setUint32(4, 36 + pcm.length, true); w(8, 'WAVE'); w(12, 'fmt ');

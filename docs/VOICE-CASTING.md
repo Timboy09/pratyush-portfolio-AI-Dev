@@ -53,7 +53,7 @@ The locked four's prompts are byte-for-byte the same as before.
 
 ## 5. Findings to act on
 
-1. **The live voice model allows 10 lines a day on the free tier.** `gemini-3.1-flash-tts-preview`, the first model in production's voice chain, has a limit of 10 requests per day per project. After that, lines fall back to 2.5 Flash TTS and then 3.8 Lite. Those models render the *same* voice name differently, which is part of why voices can seem to change character over a day. **Fix:** enable billing on the Gemini project, or choose a different primary. The order is locked, so this is the owner's call.
+1. **The live voice model allows 10 lines a day on the free tier.** `gemini-3.1-flash-tts-preview`, the first model in production's voice chain, has a limit of 10 requests per day per project. After that, lines fall back to 2.5 Flash TTS and then 3.8 Lite. Those models render the *same* voice name differently, which is part of why voices can seem to change character over a day. **Fixed for free (Dec 2026):** studio takes for fixed lines, and the Live API engine for the New Faces and Pandit. See [VOICE-FREE.md](VOICE-FREE.md).
 2. **Some TTS models read a long "Say this as…" prefix aloud.** On 3.8 Flash TTS, a long note in the `style: line` shape was *spoken*, which made a 9-second line run 23 seconds. Production is safe from this in two ways:
    - The 3.8 models get the note in labelled "DIRECTOR'S NOTES" form (`api/_lib/gemini.js`).
    - Every new note keeps the proven shape: it starts with "Say this", has no character name, and is 150–170 characters long.
