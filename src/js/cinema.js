@@ -4,7 +4,7 @@ import { DEFAULT_SCENE } from './characters.js';
 import { getVoice } from './voice.js';
 import { rollCall } from './slate.js';
 import { duck, sfx } from './sound.js';
-import { primeLoop, playLoop, stopLoop } from './loops.js';
+import { primeLoop, playLoop, stopLoop, loopStill } from './loops.js';
 import { createDirector, grainTile, warmEar } from './director.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -75,7 +75,7 @@ export async function playScene(c, text, body) {
   const loop = $('.cinema-loop', d);
   if (set.loop) {
     // the still is the loop's own first frame, so the cross-fade into motion is invisible
-    img.removeAttribute('srcset'); img.src = `/loops/${set.loop}.webp`;
+    img.removeAttribute('srcset'); img.src = loopStill(set.loop, true);
     img.style.objectPosition = loop.style.objectPosition = set.loopPos;
     primeLoop(loop, set.loop);
     loop.dataset.loopActive = '1'; loop.dataset.loopFull = '1';

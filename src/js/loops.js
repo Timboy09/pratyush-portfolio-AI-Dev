@@ -11,8 +11,17 @@ export const loopsAllowed = () => !reduce.matches && !saveData() && !paused();
 // H.264 where it decodes (Safari, Chrome, Edge, Firefox); VP9 WebM for Chromium builds without H.264
 const probe = document.createElement('video');
 const ext = probe.canPlayType('video/mp4; codecs="avc1.640028"') ? 'mp4' : 'webm';
+// 2560×1440 cuts (Real-ESRGAN video x2 mixed 50/50 with the source, docs/LOOP-UPSCALE.md) for full-screen players.
+// Only where the 1280 cut would be stretched past ~1.25x in device pixels, and never on data saver or a 2G/3G link.
+const HD = new Set(['kaala']);
+const slowLink = () => saveData() || /2g|3g/.test(navigator.connection?.effectiveType || '');
+const coverPx = () => Math.max(innerWidth, (innerHeight * 16) / 9) * Math.min(devicePixelRatio || 1, 3);
+export const hdLoop = (name) => HD.has(name) && coverPx() > 1600 && !slowLink();
 // small screens get the 720px cut, except full-screen players (data-loop-full), which a phone stretches ~6x to fill its height
-export const loopSrc = (name, full = false) => `/loops/${name}${small.matches && !full ? '-sm' : ''}.${ext}`;
+export const loopSrc = (name, full = false) =>
+  `/loops/${name}${full && hdLoop(name) ? '-hd' : small.matches && !full ? '-sm' : ''}.${ext}`;
+/** The still under a loop: its own first frame, from the same cut the player will stream. */
+export const loopStill = (name, full = false) => `/loops/${name}${full && hdLoop(name) ? '-hd' : ''}.webp`;
 
 const onScreen = new Set();
 let io;
