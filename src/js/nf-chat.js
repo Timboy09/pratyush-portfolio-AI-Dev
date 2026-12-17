@@ -1,7 +1,7 @@
 // Screen-test booth: talk to a New Face. Streams /api/chat, remembers facts through /api/memory
 // (same Kirdaar pipeline as the main stage), and any reply can be voiced or performed as a scene.
 import { faceById } from './nf-data.js';
-import { getVoice } from './voice.js';
+import { getVoice, markReady, prewarm, VU } from './voice.js';
 import { duck, sfx } from './sound.js';
 import { playScene, shotsFromReply } from './screentest.js';
 
@@ -24,22 +24,27 @@ function actions(li, text) {
   const face = faceById(cur);
   const bar = document.createElement('div');
   bar.className = 'nb-acts';
+  const key = `nf:${face.id}::${text}`; const body = { persona: face.id, text };
   bar.innerHTML = '<button type="button" class="nb-act" data-a="voice">🔊 Hear it</button><button type="button" class="nb-act" data-a="scene">🎬 Perform it</button>';
   bar.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.a === 'scene') { playScene(face, shotsFromReply(text), 'Screen test, take 2'); return; }
     if (speaking) { speaking.pause(); speaking = null; }
-    b.disabled = true; b.textContent = '… warming up';
+    const idle = () => { b.classList.remove('is-recording', 'is-playing'); b.textContent = '🔊 Hear it'; b.disabled = false; };
+    b.disabled = true; b.classList.add('is-recording'); b.innerHTML = `In the booth ${VU}`;
     try {
-      const url = await getVoice(`nf:${face.id}::${text}`, { persona: face.id, text });
+      const url = await getVoice(key, body);
       const a = new Audio(url); speaking = a;
-      duck(true); a.addEventListener('ended', () => duck(false), { once: true });
+      duck(true);
+      a.addEventListener('ended', () => { duck(false); idle(); }, { once: true });
+      a.addEventListener('pause', () => { if (!a.ended) { duck(false); idle(); } }, { once: true });
       await a.play();
-      b.textContent = '🔊 Playing';
-      a.addEventListener('ended', () => { b.textContent = '🔊 Hear it'; b.disabled = false; }, { once: true });
-    } catch { b.textContent = 'Voice unavailable'; }
+      b.classList.replace('is-recording', 'is-playing'); b.classList.add('is-ready');
+      b.innerHTML = `Playing ${VU}`;
+    } catch { b.classList.remove('is-recording'); b.textContent = 'Voice unavailable'; b.disabled = false; }
   });
   li.append(bar);
+  markReady(bar.querySelector('[data-a="voice"]'), key, body);
 }
 
 function renderMemory() {
@@ -74,6 +79,7 @@ async function send(text) {
     reply = reply.trim() || '…';
     s.messages.push({ role: 'assistant', content: reply });
     li.classList.remove('is-typing');
+    prewarm(`nf:${face.id}::${reply}`, { persona: face.id, text: reply });
     actions(li, reply);
     sfx.pen?.();
     // long-term memory, same tier-3 extraction as Kirdaar

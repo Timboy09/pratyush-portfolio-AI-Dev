@@ -1,6 +1,6 @@
 // The Live Booth: streaming chat + long-term memory + voice + AI Censor Board.
 import { CHARACTERS, DEFAULT_SCENE } from './characters.js';
-import { getVoice } from './voice.js';
+import { getVoice, markReady, prewarm, VU } from './voice.js';
 import { playScene, initCinema } from './cinema.js';
 import { duck, sfx } from './sound.js';
 import { primeLoop, playLoop, stopLoop, initLoops } from './loops.js';
@@ -77,6 +77,7 @@ function bubble(msg, idx) {
       if (btn.dataset.act === 'judge') judge(btn, idx);
     });
     li.append(tools);
+    markReady(tools.querySelector('[data-act="voice"]'), `${c.id}::${msg.content}`, { ...payload(c), text: msg.content });
   }
   return li;
 }
@@ -174,6 +175,7 @@ async function send(text) {
     state.busy = false; toggleBusy(false);
   }
   if (!reply) return;
+  prewarm(`${c.id}::${reply}`, { ...payload(c), text: reply });
   renderLog();
   remember(c, text, reply);
 }
@@ -194,17 +196,20 @@ async function voice(btn, idx) {
   if (state.audio) { state.audio.pause(); state.audio = null; }
   const label = btn.querySelector('span');
   const text = c.messages[idx].content;
-  btn.disabled = true; label.textContent = 'Warming up…';
+  const idle = () => { btn.classList.remove('is-recording', 'is-playing'); label.textContent = 'Hear'; btn.querySelector('.vu')?.remove(); };
+  btn.disabled = true; btn.classList.add('is-recording'); label.textContent = 'In the booth';
+  if (!btn.querySelector('.vu')) btn.insertAdjacentHTML('beforeend', VU);
   try {
     const url = await getVoice(`${c.id}::${text}`, { ...payload(c), text });
     const audio = new Audio(url);
     state.audio = audio;
-    label.textContent = 'Playing…';
+    btn.classList.replace('is-recording', 'is-playing'); btn.classList.add('is-ready');
+    label.textContent = 'Playing';
     duck(true);
-    audio.addEventListener('ended', () => { label.textContent = 'Hear'; duck(false); }, { once: true });
-    audio.addEventListener('pause', () => { if (!audio.ended) { label.textContent = 'Hear'; duck(false); } }, { once: true });
+    audio.addEventListener('ended', () => { idle(); duck(false); }, { once: true });
+    audio.addEventListener('pause', () => { if (!audio.ended) { idle(); duck(false); } }, { once: true });
     await audio.play();
-  } catch (e) { toast(e.message); label.textContent = 'Hear'; }
+  } catch (e) { toast(e.message); idle(); }
   finally { btn.disabled = false; }
 }
 

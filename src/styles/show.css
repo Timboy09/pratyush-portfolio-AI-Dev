@@ -360,3 +360,28 @@ video[data-loop].is-live { opacity: 1; }
   .cinema.is-iris .cinema-stage { clip-path: none; opacity: 0; }
 }
 html.motion-paused .cinema-grain, html.motion-paused .cinema-scratch, html.motion-paused .cinema-fx { animation: none; }
+
+/* ---------- voice buttons: VU meter while recording / playing, a ready dot when the take is in ---------- */
+.vu { display: inline-flex; align-items: flex-end; gap: 2px; height: .8em; margin-left: .35em; vertical-align: -.05em; }
+.vu b { width: 2px; height: 30%; border-radius: 1px; background: currentColor; }
+.is-recording .vu b { opacity: .6; }
+.is-playing { color: var(--marigold) !important; }
+.tool[data-act="voice"], .nb-act[data-a="voice"] { position: relative; }
+.tool[data-act="voice"].is-ready:not(.is-playing)::after,
+.nb-act[data-a="voice"].is-ready:not(.is-playing)::after {
+  content: ''; position: absolute; top: .15rem; right: .1rem; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--teal); box-shadow: 0 0 6px var(--teal);
+}
+.nb-act[data-a="voice"].is-ready:not(.is-playing)::after { top: -.1rem; right: -.1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .vu b { animation: vu 0.9s ease-in-out infinite alternate; }
+  .vu b:nth-child(2) { animation-delay: -.35s; }
+  .vu b:nth-child(3) { animation-delay: -.6s; }
+  .vu b:nth-child(4) { animation-delay: -.15s; }
+  .is-recording .vu b { animation-duration: 1.6s; }
+  .tool[data-act="voice"].is-ready:not(.is-playing)::after,
+  .nb-act[data-a="voice"].is-ready:not(.is-playing)::after { animation: ready-in .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+}
+@keyframes vu { from { height: 25%; } to { height: 100%; } }
+@keyframes ready-in { from { transform: scale(0); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vu b:nth-child(odd) { height: 70%; } }

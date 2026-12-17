@@ -48,20 +48,79 @@ function once(model, { text, voice, style, timeoutMs, transcript = false }) {
   });
 }
 
-/** Speak a line with a Live model. Returns { bytes, mime } like speak(); throws so callers can fall back. */
+const wordCount = (t) => t.split(/\s+/).filter(Boolean).length;
+// Hinglish lines run about 0.3 to 0.8 s a word; outside this range a take was cut off or improvised.
+const plausible = (secs, words) => secs >= words * 0.18 && secs <= words * 1.3 + 3;
+const GAP = Buffer.alloc(Math.round(24_000 * 0.3) * 2); // 0.3 s of silence between sentence groups
+
+/**
+ * Split a reply into sentence groups of 22+ words, at most 3 (one Live session each). The free tier
+ * allows about 7 sessions at once per model, so 3 a reply lets two visitors speak at the same moment.
+ * Groups stay whole sentences of 12+ words: a short question sent alone is sometimes answered, not read.
+ */
+export function sentenceGroups(text) {
+  const total = wordCount(text);
+  const size = Math.max(22, Math.ceil(total / 3));
+  const sentences = text.match(/[^.!?।]+[.!?।]+["')\]]*|[^.!?।]+$/g)?.map((x) => x.trim()).filter(Boolean) || [text];
+  // A very long sentence (no full stops) is split at commas so it can still be shared out.
+  const pieces = sentences.flatMap((s) => (wordCount(s) > size * 1.5 ? s.split(/(?<=[,;:–—])\s+/) : [s]));
+  const groups = [];
+  for (const s of pieces) {
+    const last = groups[groups.length - 1];
+    if (last && wordCount(last) + wordCount(s) <= size) groups[groups.length - 1] = `${last} ${s}`;
+    else groups.push(s);
+  }
+  // Fold a short tail (under 6 words) into the group before it so no session reads a fragment.
+  // Fold any group under 12 words into its neighbour.
+  for (let i = groups.length - 1; i >= 0 && groups.length > 1; i--) {
+    if (wordCount(groups[i]) >= 12) continue;
+    const [g] = groups.splice(i, 1);
+    if (i > 0) groups[i - 1] += ` ${g}`; else groups[0] = `${g} ${groups[0]}`;
+  }
+  return groups;
+}
+
+/** One checked take of one group: plausible length, and the transcript says about as many words. */
+async function checkedTake(model, line, deadline) {
+  const words = wordCount(line.text);
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const left = deadline - Date.now();
+    if (left < 8_000) break;
+    try {
+      const { pcm, said } = await once(model, { ...line, timeoutMs: Math.min(30_000, left), transcript: true });
+      const secs = pcm.length / 48_000;
+      const ratio = said ? wordCount(said) / words : 1;
+      if (!plausible(secs, words)) throw new Error(`live take out of range (${secs.toFixed(1)}s for ${words} words)`);
+      if (ratio < 0.75 || ratio > 1.3) throw new Error(`live take off script (${wordCount(said)} of ${words} words)`);
+      return pcm;
+    } catch (err) {
+      lastErr = err;
+      if (/quota|1011|429/i.test(err.message)) break; // this model is full right now: move on, don't retry
+    }
+  }
+  throw lastErr || new Error('live out of time');
+}
+
+/**
+ * Speak a line with a Live model. Returns { bytes, mime } like speak(); throws so callers can fall back.
+ * A long reply is split into sentence groups that are recorded at the same time and joined, which
+ * roughly halves the wait (29 s to 14 s on a 59-word reply). All groups use the same model, so the
+ * voice stays one rendering; if any group fails twice, the whole line moves to the next model.
+ */
 export async function speakLive({ text, voice, style }) {
-  const words = text.split(/\s+/).filter(Boolean).length;
+  const deadline = Date.now() + 42_000; // inside the 60 s function limit, leaving room for the TTS fallback
+  const groups = sentenceGroups(text);
   let lastErr;
   for (const model of LIVE_MODELS) {
+    if (deadline - Date.now() < 8_000) break;
     try {
-      const pcm = await once(model, { text, voice, style, timeoutMs: 45_000 });
-      const secs = pcm.length / 48_000; // 24 kHz, 16-bit mono
-      // Guard against a cut-off or improvised take: Hinglish lines run about 0.3 to 0.8 s a word.
-      if (secs < words * 0.18 || secs > words * 1.3 + 3) throw new Error(`live take out of range (${secs.toFixed(1)}s for ${words} words)`);
-      return { bytes: pcmToWav(pcm, 24_000), mime: 'audio/wav', model };
+      const takes = await Promise.all(groups.map((g) => checkedTake(model, { text: g, voice, style }, deadline)));
+      const pcm = Buffer.concat(takes.flatMap((t, i) => (i ? [GAP, t] : [t])));
+      return { bytes: pcmToWav(pcm, 24_000), mime: 'audio/wav', model, groups: groups.length };
     } catch (err) { lastErr = err; }
   }
-  throw new HttpError(502, `Live voice unavailable: ${lastErr?.message || 'unknown'}`);
+  throw new HttpError(502, `Live voice unavailable: ${lastErr?.message || 'out of time'}`);
 }
 
 /** One take with its transcript, for the studio-takes script (scripts/studio-takes.mjs). */

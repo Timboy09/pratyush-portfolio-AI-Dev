@@ -6,6 +6,28 @@ import STUDIO from './studio.json';
 
 const cache = new Map();
 
+// Cards on the free Live engine (engine: 'live' in api/_lib). Their replies start recording in the
+// background as soon as the text lands, so 🔊 is usually ready by the time anyone clicks it. The
+// locked cast (Bhai, Kaala, Coach) is never pre-recorded: their TTS chain has a small daily quota,
+// so it is only spent on lines someone actually asks to hear.
+const LIVE = new Set(['pandit', 'noor', 'dsouza', 'paati', 'moni', 'bhairon', 'asan']);
+
+/** Start recording a reply in the background (Live cards only). Safe to call more than once. */
+export function prewarm(key, body) {
+  if (!LIVE.has(body?.persona) || cache.has(key)) return;
+  getVoice(key, body).catch(() => {});
+}
+
+/** Mark a 🔊 button once its audio is ready, if it is (or will be) cached. */
+export function markReady(btn, key, body) {
+  const take = body?.persona && STUDIO[`${body.persona}::${body.text}`];
+  const p = take ? Promise.resolve() : cache.get(key);
+  p?.then(() => btn.classList.add('is-ready'), () => {});
+}
+
+/** The little VU meter shown while a line is being recorded or played. */
+export const VU = '<i class="vu" aria-hidden="true"><b></b><b></b><b></b><b></b></i>';
+
 export function getVoice(key, body) {
   const take = body?.persona && STUDIO[`${body.persona}::${body.text}`];
   if (take) return Promise.resolve(take);
