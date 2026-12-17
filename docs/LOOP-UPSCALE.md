@@ -1,7 +1,7 @@
 # Loop upscale: sharper full-screen scenes, at no cost
 
 The four character loops are 1280×720. In the full-screen scene player a 1920 px screen stretches them 1.5×, a Retina
-laptop about 2.3× and a phone held upright about 3.5×. This adds a 2560×1440 cut, served only where it shows.
+laptop about 2.3× and a phone held upright about 3.5×. All four now have a 2560×1440 cut, served only where it shows.
 
 ## Method (free, CPU only)
 `scripts/upscale-loop.py <name>`: Real-ESRGAN `realesr-animevideov3-x2` (built for video, steady between frames) via
@@ -19,17 +19,25 @@ painted skies wormy; the mix keeps the brushwork. About 4.5 s a frame on 4 CPUs,
 
 \*Variance of the Laplacian on a 2560×1440 frame (fine edge detail; higher is sharper).
 
-## Kaala pilot: measured
-| | Today | HD cut |
-|---|---|---|
-| Size (H.264, CRF 30) | 3.3 MB | 5.0 MB |
-| Size (VP9 WebM, CRF 46) | 4.5 MB | 5.0 MB |
-| Sharpness as seen on a 2560 screen | 406 | 685 (+69%) |
-| Loop wrap (last → first frame step) | 16.1 | 16.4 (unchanged) |
-| Pixels in still areas moving > 4 levels | — | ~1.9% (codec grain; the upscaler alone adds 0.2–0.4%) |
+## Measured (all four locked characters)
+Sharpness is as seen on a 2560 screen. "Wrap" is the step from the last frame back to the first; it is the source's own
+and the upscale leaves it unchanged.
 
-Every frame was checked in 16 px blocks against its source frame: the worst block is 21 levels, in line with sharpened
-wave crests (a damaged block reads ~100). A temporal denoise at encode gained nothing worth its softening.
+| Loop | Today (H.264) | HD H.264 | HD WebM | Sharpness today → HD | Wrap today → HD | Worst 16 px block (median) |
+|---|---|---|---|---|---|---|
+| Bhai | 1.9 MB | 3.1 MB | 2.8 MB | 566 → 1054 (+86%) | 9.8 → 10.0 | 27 (23) |
+| Pandit | 1.3 MB | 2.1 MB | 1.9 MB | 533 → 969 (+82%) | 7.3 → 7.2 | 22 (17) |
+| Kaala | 3.3 MB | 5.0 MB | 5.0 MB | 406 → 685 (+69%) | 16.1 → 16.4 | 21 (16) |
+| Coach | 1.2 MB | 2.0 MB | 1.5 MB | 455 → 835 (+84%) | 7.3 → 7.3 | 23 (21) |
+
+Every frame was checked in 16 px blocks against its source frame; a damaged block reads ~100. The worst ones are
+sharpened detail (wave crests, a chai glass), and the frame edges differ no more than the middle. In still areas about
+2% of pixels move more than 4 levels in the streamed file: codec grain (the upscaler alone adds 0.2–0.4%). A temporal
+denoise at encode gained nothing worth its softening.
+
+An early run had a bug: `ncnn.Mat` borrows the numpy buffer, which could be freed before the model read it, leaving
+garbage tiles in some frames. The script now clones the tile (`ncnn.Mat(tile).clone()`), and every shipped frame was
+rendered after the fix.
 
 ## Who gets it (`src/js/loops.js`)
 Only the full-screen scene player (`data-loop-full`), and only when the 1280 cut would be stretched past 1600 device
@@ -45,8 +53,8 @@ pixels, and never on data saver or a 2G/3G link. The still under the video is th
 | data saver | still image only, as before |
 | 3G | 1280 cut |
 
-## To add the next loop
+## To add another loop
 ```
-ESRGAN_MODELS=/path/to/models python3 scripts/upscale-loop.py bhai
+ESRGAN_MODELS=/path/to/models python3 scripts/upscale-loop.py <name>
 ```
-Then add the name to `HD` in `src/js/loops.js`. Bhai, Pandit and Coach are next.
+Set `FRAMES=/some/dir` to keep the frames for checking. Then add the name to `HD` in `src/js/loops.js`.

@@ -10,6 +10,7 @@ About 4-5 s a frame on 4 CPUs: ~15 min for an 8 s loop. Every frame is treated t
 first and last frames match still wraps without a cut.
 """
 import os, sys, subprocess, tempfile, numpy as np, ncnn
+from contextlib import nullcontext
 from PIL import Image
 
 NAME = sys.argv[1]
@@ -36,8 +37,8 @@ def upscale(im):
   return Image.fromarray(((base*(1-MIX) + out.clip(0, 1)*MIX) * 255 + .5).clip(0, 255).astype(np.uint8))
 
 ff = lambda *a: subprocess.run(['ffmpeg', '-v', 'error', '-y', *a], check=True)
-with tempfile.TemporaryDirectory() as tmp:
-  src, dst = os.path.join(tmp, 'src'), os.path.join(tmp, 'dst'); os.mkdir(src); os.mkdir(dst)
+with (tempfile.TemporaryDirectory() if 'FRAMES' not in os.environ else nullcontext(os.environ['FRAMES'])) as tmp:  # FRAMES=dir keeps them for checks
+  src, dst = os.path.join(tmp, 'src'), os.path.join(tmp, 'dst'); os.makedirs(src, exist_ok=True); os.makedirs(dst, exist_ok=True)
   ff('-i', os.path.join(ROOT, f'{NAME}.mp4'), '-vsync', '0', os.path.join(src, '%04d.png'))
   files = sorted(os.listdir(src))
   for i, f in enumerate(files):
@@ -47,8 +48,8 @@ with tempfile.TemporaryDirectory() as tmp:
   frames = ['-framerate', '24', '-i', os.path.join(dst, '%04d.png')]
   ff(*frames, '-c:v', 'libx264', '-preset', 'slow', '-crf', os.environ.get('CRF', '30'), '-profile:v', 'high',
      '-level', '5.1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', os.path.join(ROOT, f'{NAME}-hd.mp4'))
-  ff(*frames, '-c:v', 'libvpx-vp9', '-crf', os.environ.get('VP9_CRF', '40'), '-b:v', '0', '-row-mt', '1',
+  ff(*frames, '-c:v', 'libvpx-vp9', '-crf', os.environ.get('VP9_CRF', '46'), '-b:v', '0', '-row-mt', '1',
      '-cpu-used', '2', '-pix_fmt', 'yuv420p', '-an', os.path.join(ROOT, f'{NAME}-hd.webm'))
   # the still under the player is the HD cut's own first frame, so the fade into motion stays invisible
-  Image.open(os.path.join(dst, files[0])).save(os.path.join(ROOT, f'{NAME}-hd.webp'), quality=86, method=6)
+  Image.open(os.path.join(dst, files[0])).save(os.path.join(ROOT, f'{NAME}-hd.webp'), quality=78, method=6)
 print('wrote', *(f'{NAME}-hd.{e}' for e in ('mp4', 'webm', 'webp')))
