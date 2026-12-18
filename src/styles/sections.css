@@ -169,7 +169,7 @@
 .factory { padding: 8rem 0 6rem; }
 .forge { display: flex; gap: .6rem; max-width: 760px; margin: 2.5rem auto 1rem; padding: 0 var(--pad); }
 .forge input { flex: 1; min-width: 0; padding: 1rem 1.25rem; border-radius: 999px; border: 2px solid var(--paper-dim); background: var(--ink-2); font-size: 1.05rem; }
-.forge input:focus-visible { outline: none; border-color: var(--marigold); }
+.forge input:focus-visible { outline: none; border-color: var(--marigold); box-shadow: 0 0 0 3px rgb(255 178 26 / .35); }
 @media (max-width: 560px) { .forge { flex-direction: column; } }
 .forge-out { max-width: 1100px; margin: 2.5rem auto 0; padding: 0 var(--pad); }
 .forged { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 2rem; align-items: start; }

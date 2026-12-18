@@ -198,7 +198,7 @@ html.nf-reveal .nf-r, html.nf-reveal .nf-steps li { transition: opacity .8s ease
 .nb-chips { margin-bottom: .7rem; }
 .nb-form { display: flex; gap: .5rem; }
 .nb-input { flex: 1; min-width: 0; padding: .8rem 1rem; border-radius: 999px; border: 1px solid rgb(244 231 201 / .2); background: var(--ink); }
-.nb-input:focus { outline: none; border-color: var(--c); }
+.nb-input:focus { outline: none; border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in oklab, var(--c) 35%, transparent); }
 .nb.is-busy .nb-send { background: var(--ink); box-shadow: 4px 4px 0 var(--red); }
 .nb-form .btn { padding: .7rem 1.2rem; }
 .nb-err { margin: .4rem 0 0; min-height: 1em; font-size: .8rem; color: #ff8a7a; }

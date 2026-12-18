@@ -63,6 +63,7 @@ function renderTickets() {
     const b = document.createElement('button');
     b.type = 'button'; b.role = 'tab'; b.className = 'ticket'; b.dataset.id = c.id;
     b.setAttribute('aria-selected', String(c.id === state.active));
+    b.tabIndex = c.id === state.active ? 0 : -1; // one Tab stop for the row; arrows move between characters
     b.style.setProperty('--c', c.color);
     b.innerHTML = `${c.imgSm ? `<img src="${c.imgSm}" alt="" width="48" height="64" loading="lazy" />` : `<span class="ticket-blank" aria-hidden="true">${(c.titleHi || c.name).slice(0, 2)}</span>`}
       <span class="ticket-text"><b></b><small></small></span>`;
@@ -157,7 +158,7 @@ export function select(id, scroll = false) {
   state.active = id;
   const c = state.cast.get(id);
   c.unread = false;
-  document.querySelectorAll('.ticket').forEach((t) => { t.setAttribute('aria-selected', String(t.dataset.id === id)); if (t.dataset.id === id) t.classList.remove('is-new'); });
+  document.querySelectorAll('.ticket').forEach((t) => { const on = t.dataset.id === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on) t.classList.remove('is-new'); });
   toggleBusy(!!c.busy); renderReset();
   if (c.draft) { $('#msg').value = c.draft; c.draft = null; }
   persist();
@@ -270,14 +271,14 @@ function initWorld() {
     const img = document.createElement('img');
     img.alt = ''; img.decoding = 'async'; img.loading = 'lazy';
     if (c.loop) {
-      img.src = `/loops/${c.loop}.webp`;
+      img.dataset.src = `/loops/${c.loop}.webp`; // set when this world is shown: no one downloads all five
       world.style.setProperty('--pos', c.loopPos);
       const v = document.createElement('video');
       primeLoop(v, c.loop);
       v.dataset.loopActive = '0';
       world.append(img, v);
     } else {
-      img.src = c.sceneSm; img.srcset = `${c.sceneSm} 1000w, ${c.scene} 2000w`; img.sizes = '100vw';
+      img.sizes = '100vw'; img.dataset.srcset = `${c.sceneSm} 1000w, ${c.scene} 2000w`; img.dataset.src = c.sceneSm;
       world.style.setProperty('--pos', c.scenePos);
       world.append(img);
     }
@@ -291,6 +292,8 @@ function setWorld(c) {
   document.querySelectorAll('#booth-world .world').forEach((w) => {
     const on = w.dataset.world === id;
     w.classList.toggle('on', on);
+    const img = w.querySelector('img');
+    if (on && img.dataset.src) { if (img.dataset.srcset) img.srcset = img.dataset.srcset; img.src = img.dataset.src; delete img.dataset.src; }
     const v = w.querySelector('video');
     if (!v) return;
     v.dataset.loopActive = on ? '1' : '0';
@@ -392,6 +395,15 @@ function initMic() {
 
 export function initBooth() {
   initWorld(); initCast(); renderTickets(); select(state.active); initMic(); initReset();
+  // tabs as tabs: arrow keys, Home and End move between characters
+  $('#tickets').addEventListener('keydown', (e) => {
+    const all = [...document.querySelectorAll('.ticket')]; const i = all.indexOf(document.activeElement);
+    if (i < 0) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    const j = step ? (i + step + all.length) % all.length : e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault(); sfx.tear(); select(all[j].dataset.id); all[j].focus();
+  });
   initCinema(() => state.lastScene?.());
   $('#composer').addEventListener('submit', (e) => {
     e.preventDefault();

@@ -1,3 +1,7 @@
+/* The two faces that shape the first screen are served from the site and preloaded in each page's <head>,
+   so headings don't re-wrap (and jump) when the font arrives late on a slow phone. */
+@font-face { font-family: 'Anton'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/anton-latin-400.woff2) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/space-grotesk-latin-400.woff2) format('woff2'); }
 /* ===== Bombay Poster Noir — design tokens ===== */
 :root {
   --ink: #0b0912;

@@ -29,7 +29,7 @@ html:not(.js) .leader, html.no-leader .leader { display: none; }
 }
 .leader-gate { position: relative; display: grid; justify-items: center; text-align: center; gap: .9rem; padding: 2rem var(--pad); transition: opacity .35s, scale .35s; }
 .leader-kicker { margin: 0; font: 500 .78rem/1 var(--f-mono); letter-spacing: .4em; text-transform: uppercase; color: var(--paper-dim); }
-.leader-name, .leader-title b { margin: 0; font: 400 clamp(3.4rem, 13vw, 10rem)/.88 var(--f-display); letter-spacing: .03em; color: var(--paper); text-shadow: 5px 5px 0 var(--red), 10px 10px 0 rgb(0 0 0 / .5); }
+.leader-name, .leader-title b { margin: 0; white-space: nowrap; font: 400 clamp(3.4rem, 13vw, 10rem)/.88 var(--f-display); letter-spacing: .03em; color: var(--paper); text-shadow: 5px 5px 0 var(--red), 10px 10px 0 rgb(0 0 0 / .5); }
 .leader-name i, .leader-title b i { font-style: normal; color: var(--marigold); }
 .leader-sub { margin: 0; font: 400 clamp(1rem, 1.6vw, 1.25rem)/1.4 var(--f-serif); color: var(--paper-dim); }
 .leader-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin-top: 1rem; }

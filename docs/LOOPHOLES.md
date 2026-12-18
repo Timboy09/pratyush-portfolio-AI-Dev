@@ -68,6 +68,26 @@ Tested in the QA run (`ux/resil.cjs`, 16 checks).
   pages now reflow into one column: pictures on top, text at 14-16 px, every grid stacked. Print and desktop keep the
   A4 layout, and the PDF was regenerated from it (with the loop copy corrected).
 
+### 6. Speed, keyboard and the first screen
+Measured on a Pixel 7 profile with a 4x slower CPU and throttled networks (`ux/perf.cjs`, `ux/cls.cjs`, `ux/kbd.cjs`).
+
+| | Before | After |
+|---|---|---|
+| Home, 4G: first paint | 1.88 s | 0.97 s |
+| Home, 4G: load | 3.8 s | 1.8 s |
+| Home, slow 3G: load / bytes | 14.1 s / 2.4 MB | 9.8 s / 1.6 MB |
+| Home: layout shift (CLS) | 0.142 | 0.007 |
+| New Faces: layout shift (CLS) | 0.234 | 0.001 |
+
+- **Headings jumped when the display font arrived.** The opening title wrapped in the fallback font, then snapped
+  back. Anton and Space Grotesk (the two faces on the first screen) are now served from `/fonts` and preloaded in each
+  page's head, and the title never wraps.
+- **The booth downloaded all four painted worlds** (about 1 MB) before anyone reached it. Only the world on screen
+  loads now; the others load when their character is picked.
+- **Keyboard:** the character tickets are one Tab stop, and the arrow keys, Home and End move between characters, as
+  tabs should. Text boxes show a clear focus ring.
+- **Returning visitors** are greeted on the opening card: "Welcome back. Pandit Shastri remembers where you left off."
+
 ## Open (needs your call)
 
 - **Rate limits are per server instance.** `rateLimit()` keeps counts in memory, so a cold start or a second instance

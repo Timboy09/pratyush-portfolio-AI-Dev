@@ -2,6 +2,17 @@
 // (3·2·1 with beeps over the projector when sound is on) reveals the site.
 // Shown once per session. Reduced motion skips the countdown but keeps the choice.
 import { setSound, sfx } from './sound.js';
+import { CHARACTERS } from './characters.js';
+
+/** A returning visitor with a saved conversation is greeted by name of the character who remembers them. */
+function welcomeBack(el) {
+  let kept; try { kept = JSON.parse(localStorage.getItem('cm-booth-v1') || 'null'); } catch { return; }
+  const ids = Object.keys(kept?.cast || {});
+  if (!ids.length && !kept?.custom?.length) return;
+  const who = CHARACTERS.find((c) => c.id === (ids.includes(kept.active) ? kept.active : ids[0]))?.name;
+  el.querySelector('.leader-kicker').textContent = 'Welcome back';
+  el.querySelector('.leader-hint').textContent = who ? `${who} remembers where you left off.` : 'Your characters remember where you left off.';
+}
 
 export function leader() {
   const el = document.getElementById('leader');
@@ -9,6 +20,7 @@ export function leader() {
   let seen = false;
   try { seen = sessionStorage.getItem('cm-leader') === '1'; } catch { /* private mode */ }
   if (seen) { el.remove(); return; }
+  welcomeBack(el);
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const num = el.querySelector('.leader-num');
