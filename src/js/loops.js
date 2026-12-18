@@ -1,4 +1,5 @@
-// Painted loops (Veo 3.1, first frame = last frame, so they wrap without a cut).
+// Painted loops (Veo 3.1). Veo's clips do not end where they start, so each was given a 1 s moving crossfade
+// back into its opening (scripts/seamless-loop.py) and wraps without a jump.
 // Each <video data-loop="name"> sits over a still of the very same first frame and fades in once playing.
 // Videos load lazily, play only while on screen, and never play for reduced motion, data saver or paused motion.
 
@@ -16,7 +17,25 @@ const ext = probe.canPlayType('video/mp4; codecs="avc1.640028"') ? 'mp4' : 'webm
 const HD = new Set(['bhai', 'pandit', 'kaala', 'coach']);
 const slowLink = () => saveData() || /2g|3g/.test(navigator.connection?.effectiveType || '');
 const coverPx = () => Math.max(innerWidth, (innerHeight * 16) / 9) * Math.min(devicePixelRatio || 1, 3);
-export const hdLoop = (name) => HD.has(name) && coverPx() > 1600 && !slowLink();
+// canPlayType above vouches only for a 1080p-class stream: ask whether this device decodes the 1440p cut smoothly.
+let hdDecodes = false;
+navigator.mediaCapabilities?.decodingInfo({ type: 'file', video: {
+  contentType: ext === 'mp4' ? 'video/mp4; codecs="avc1.640033"' : 'video/webm; codecs="vp09.00.51.08"',
+  width: 2560, height: 1440, bitrate: 6_000_000, framerate: 24,
+} }).then((r) => { hdDecodes = r.supported && r.smooth; }).catch(() => {});
+// Once an HD cut fails or stalls, use the 1280 cut for the rest of the visit (Safari and Firefox report no link speed).
+let hdOff = false;
+try { hdOff = sessionStorage.getItem('cm-hd-off') === '1'; } catch {}
+const HD_PATIENCE = 6000;
+export const hdLoop = (name) => HD.has(name) && hdDecodes && !hdOff && coverPx() > 1600 && !slowLink();
+
+function fallBack(v) {
+  if (!/-hd\.(mp4|webm)$/.test(v.src)) return;
+  hdOff = true;
+  try { sessionStorage.setItem('cm-hd-off', '1'); } catch {}
+  v.src = v.src.replace(/-hd\.(mp4|webm)$/, '.$1');
+  v.play().catch(() => {});
+}
 // small screens get the 720px cut, except full-screen players (data-loop-full), which a phone stretches ~6x to fill its height
 export const loopSrc = (name, full = false) =>
   `/loops/${name}${full && hdLoop(name) ? '-hd' : small.matches && !full ? '-sm' : ''}.${ext}`;
@@ -36,7 +55,8 @@ export function primeLoop(v, name) {
   v.dataset.loop = name;
   if (!v.dataset.primed) {
     v.dataset.primed = '1';
-    v.addEventListener('playing', () => v.classList.add('is-live'));
+    v.addEventListener('playing', () => { v.classList.add('is-live'); clearTimeout(v.hdTimer); });
+    v.addEventListener('error', () => fallBack(v));
   }
 }
 
@@ -47,9 +67,12 @@ export function playLoop(v, force = false) {
   const want = new URL(loopSrc(v.dataset.loop, v.dataset.loopFull === '1'), location.href).href;
   if (v.src !== want) v.src = want;
   v.play().catch(() => {});
+  // an HD cut that has not started within HD_PATIENCE hands over to the 1280 cut (the still covers the wait)
+  clearTimeout(v.hdTimer);
+  if (want.includes('-hd.')) v.hdTimer = setTimeout(() => { if (!v.paused && v.src === want && v.readyState < 3) fallBack(v); }, HD_PATIENCE);
 }
 
-export function stopLoop(v) { if (!v.paused) v.pause(); }
+export function stopLoop(v) { clearTimeout(v.hdTimer); if (!v.paused) v.pause(); }
 
 export function initLoops(root = document) {
   if (!io) {

@@ -42,7 +42,7 @@ The finale is the only image with text in it, because the marquee is the joke. E
 ## Act three: living paintings
 The paintings now move, in two ways.
 
-**1. Painted loops (Veo 3.1 Lite, 8 s, 1080p, no audio).** Each loop uses the same painting as its first and last frame, so it wraps with no visible cut. Each painting was first cropped to 16:9 around the character. The prompts lock the camera and keep the motion small: steam, rain, lamp flicker, a blink, a sip. Encoded to H.264 (1280 and 720 wide) with VP9 WebM fallbacks; a still of the first frame sits underneath, so the cross-fade into motion is invisible.
+**1. Painted loops (Veo 3.1 Lite, 8 s, 1080p, no audio).** Each loop starts from the painting; Veo's clips do not end exactly where they start, so each was later given a 1 s moving crossfade back into its opening (`scripts/seamless-loop.py`) and wraps with no visible jump. Each painting was first cropped to 16:9 around the character. The prompts lock the camera and keep the motion small: steam, rain, lamp flicker, a blink, a sip. Encoded to H.264 (1280 and 720 wide) with VP9 WebM fallbacks; a still of the first frame sits underneath, so the cross-fade into motion is invisible.
 
 | Loop | Used in | Ekly generation |
 |---|---|---|

@@ -1,6 +1,6 @@
 // The Live Booth: streaming chat + long-term memory + voice + AI Censor Board.
 import { CHARACTERS, DEFAULT_SCENE } from './characters.js';
-import { getVoice, markReady, prewarm, voiceStatus, VU } from './voice.js';
+import { getVoice, markReady, prewarm, signed, splitSig, voiceStatus, VU } from './voice.js';
 import { chatSlate } from './slate.js';
 import { playScene, initCinema } from './cinema.js';
 import { duck, sfx } from './sound.js';
@@ -14,7 +14,8 @@ function initCast() {
 }
 
 /** Add a character forged in the Factory. */
-export function addCustom({ persona, poster, opening }) {
+export function addCustom({ persona, poster, opening, openingSig }) {
+  signed(opening, openingSig);
   const id = `custom-${Date.now().toString(36)}`;
   state.cast.set(id, {
     id, custom: persona, name: persona.name, short: persona.name.split(' ')[0], titleHi: poster.titleHi, title: poster.title,
@@ -167,10 +168,12 @@ async function send(text) {
       if (done) break;
       if (!first) { first = performance.now() - t0; $('#tm-ttft').textContent = `first token ${(first / 1000).toFixed(2)}s`; }
       reply += dec.decode(value, { stream: true });
-      richText(p, stripName(reply, c.name));
+      richText(p, stripName(splitSig(reply)[0], c.name));
       log.scrollTop = log.scrollHeight;
     }
-    reply = stripName(reply, c.name).trim() || '…';
+    const [said, sig] = splitSig(reply);
+    reply = stripName(said, c.name).trim() || '…';
+    signed(reply, sig);
     c.messages.push({ role: 'assistant', content: reply });
   } catch (err) {
     c.messages.pop(); // let them retry the same line

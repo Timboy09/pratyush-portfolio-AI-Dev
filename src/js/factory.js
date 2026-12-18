@@ -1,5 +1,6 @@
 // Character Factory: one line of idea -> persona card + poster (+ optional painted art) -> chat.
 import { addCustom, toast } from './booth.js';
+import { signed } from './voice.js';
 import { playScene } from './cinema.js';
 import { sfx } from './sound.js';
 
@@ -57,7 +58,8 @@ export function initFactory() {
   });
 }
 
-function render(out, { persona, poster, opening }) {
+function render(out, { persona, poster, opening, openingSig }) {
+  signed(opening, openingSig); // lets 🎬 and the booth voice this opening line
   out.innerHTML = `
     <article class="forged">
       <div class="gen-poster" style="--p:${poster.primary};--a:${poster.accent}">
@@ -86,7 +88,7 @@ function render(out, { persona, poster, opening }) {
     items.forEach((t) => { const li = document.createElement('li'); li.textContent = t; q(sel).append(li); });
   }
   q('.vc').textContent = `${persona.voice} · ${persona.voiceStyle || persona.language}`;
-  q('[data-go]').addEventListener('click', () => addCustom({ persona, poster, opening }));
+  q('[data-go]').addEventListener('click', () => addCustom({ persona, poster, opening, openingSig }));
   q('[data-scene]').addEventListener('click', () => playScene(
     { id: `forge-${persona.name}`, name: persona.name, titleHi: poster.titleHi, color: poster.primary },
     opening, { custom: persona, text: opening }));

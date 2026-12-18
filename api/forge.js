@@ -1,6 +1,7 @@
 // POST /api/forge { idea } -> a full persona card the Character Factory renders as a poster
 import { generateJSON } from './_lib/gemini.js';
 import { clip, handle, json, rateLimit, readJSON } from './_lib/http.js';
+import { signLine } from './_lib/sign.js';
 import { customPersona, VOICES } from './_lib/personas.js';
 import { HttpError } from './_lib/gemini.js';
 
@@ -37,7 +38,8 @@ Write a first message (opening) the character sends to start the chat: in charac
     primary: hex(out.poster?.primary, '#e2231a'), accent: hex(out.poster?.accent, '#ffb21a'),
     symbol: SYMBOLS.includes(out.poster?.symbol) ? out.poster.symbol : 'moon',
   };
-  return json({ persona, poster, opening: clip(out.opening, 300) });
+  const opening = clip(out.opening, 300);
+  return json({ persona, poster, opening, openingSig: signLine({ custom: persona }, customPersona(persona), opening) });
 });
 
 export const SYMBOLS = ['moon', 'sun', 'ship', 'glass', 'star', 'eye', 'flame', 'crown', 'train', 'mic', 'dagger', 'lotus'];

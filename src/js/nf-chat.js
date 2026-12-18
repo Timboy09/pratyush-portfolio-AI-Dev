@@ -1,7 +1,7 @@
 // Screen-test booth: talk to a New Face. Streams /api/chat, remembers facts through /api/memory
 // (same Kirdaar pipeline as the main stage), and any reply can be voiced or performed as a scene.
 import { faceById } from './nf-data.js';
-import { getVoice, markReady, prewarm, voiceStatus, VU } from './voice.js';
+import { getVoice, markReady, prewarm, signed, splitSig, voiceStatus, VU } from './voice.js';
 import { chatSlate } from './slate.js';
 import { duck, sfx } from './sound.js';
 import { playScene, shotsFromReply } from './screentest.js';
@@ -81,9 +81,11 @@ async function send(text) {
       const { value, done } = await reader.read();
       if (done) break;
       reply += dec.decode(value, { stream: true });
-      p.innerHTML = rich(reply); log.scrollTop = log.scrollHeight;
+      p.innerHTML = rich(splitSig(reply)[0]); log.scrollTop = log.scrollHeight;
     }
-    reply = reply.trim() || '…';
+    const [said, sig] = splitSig(reply);
+    reply = said.trim() || '…';
+    signed(reply, sig);
     s.messages.push({ role: 'assistant', content: reply });
     li.classList.remove('is-typing');
     prewarm(`nf:${face.id}::${reply}`, { persona: face.id, text: reply });

@@ -3,6 +3,7 @@ import { streamText } from './_lib/gemini.js';
 import { clip, handle, rateLimit, readJSON } from './_lib/http.js';
 import { resolvePersona, systemPrompt } from './_lib/personas.js';
 import { HttpError } from './_lib/gemini.js';
+import { SIG_MARK, signLine } from './_lib/sign.js';
 
 export const POST = handle(async (request) => {
   rateLimit(request, 'chat', 60);
@@ -18,9 +19,12 @@ export const POST = handle(async (request) => {
   const enc = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
+      let said = '';
       try {
-        if (!first.done) controller.enqueue(enc.encode(first.value));
-        for await (const delta of gen) controller.enqueue(enc.encode(delta));
+        if (!first.done) { said += first.value; controller.enqueue(enc.encode(first.value)); }
+        for await (const delta of gen) { said += delta; controller.enqueue(enc.encode(delta)); }
+        // a finished reply ends with its voice signature, so /api/voice will speak it (api/_lib/sign.js)
+        if (said.trim()) controller.enqueue(enc.encode(SIG_MARK + signLine(body, persona, said)));
       } catch (e) { console.error(e); }
       controller.close();
     },

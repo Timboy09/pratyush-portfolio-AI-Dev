@@ -5,6 +5,15 @@
 import STUDIO from './studio.json';
 
 const cache = new Map();
+// /api/voice speaks only lines the character really said: /api/chat ends each reply with a signature
+// (api/_lib/sign.js). Kept by the line's spoken form, so a Screen Test that re-joins a reply's sentences finds it too.
+export const SIG_MARK = '\u001e';
+const spoken = (t) => String(t || '').replace(/\*[^*]*\*/g, ' ').replace(/\s+/g, ' ').trim();
+const sigs = new Map();
+/** Split a streamed /api/chat body into [reply so far, signature]. */
+export function splitSig(raw) { const i = raw.indexOf(SIG_MARK); return i < 0 ? [raw, ''] : [raw.slice(0, i), raw.slice(i + 1).trim()]; }
+/** Remember the signature of a line a character said. */
+export function signed(text, sig) { if (sig) sigs.set(spoken(text), sig); }
 const started = new Map(); // key -> performance.now() when recording began (keeps a slate's clock steady across re-renders)
 const settled = new Set(); // keys whose take is in
 
@@ -44,7 +53,8 @@ export function getVoice(key, body) {
   if (cache.has(key)) return cache.get(key);
   started.set(key, performance.now());
   const p = (async () => {
-    const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const sig = body.sig || sigs.get(spoken(body.text));
+    const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, sig }) });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Voice failed');
     return URL.createObjectURL(await res.blob());
   })();

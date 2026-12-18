@@ -27,7 +27,7 @@ Six new characters, kept apart from the locked main cast and the homepage. Each 
 - **Engine:** prompts and rubrics ported from [Kirdaar](https://github.com/Timboy09/Kirdaar), my open-source character engine
 - **Art:** Nano Banana 3 via Ekly, one locked style prompt, reference-image consistency (see `docs/STORYBOARD.md`)
 - **The playbook:** what makes it work, at [/playbook/](https://cinemachine.vercel.app/playbook/) (PDF there too); roadmap in `docs/NEXT.md`
-- **Living paintings:** Depth Anything V2 (ONNX, run offline) → depth maps; one shared WebGL renderer does inverse-parallax mapping for every painting; Veo 3.1 loops with first frame = last frame, H.264 + VP9, lazy and on-screen only
+- **Living paintings:** Depth Anything V2 (ONNX, run offline) → depth maps; one shared WebGL renderer does inverse-parallax mapping for every painting; Veo 3.1 loops eased into a seamless wrap with a 1 s moving crossfade (`scripts/seamless-loop.py`), H.264 + VP9, lazy and on-screen only; 2560×1440 Real-ESRGAN cuts for the full-screen scene player (`docs/LOOP-UPSCALE.md`)
 
 ## Accessibility and performance
 Pause-motion control (WCAG 2.2.2), `prefers-reduced-motion` respected, no flashing above 3 per second, keyboard-operable, `aria-live` chat log, model output rendered as text only (never as HTML), lazy-loaded responsive WebP art, about 20 KB of gzipped JS. Depth maps are 4–10 KB each. Videos load only when on screen and never for reduced motion, data saver or paused motion; those visitors get the still painting.

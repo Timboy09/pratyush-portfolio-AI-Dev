@@ -36,7 +36,7 @@ const STAGES = [
     p: 'Every character has a cast voice (press 🔊 in the Booth). For real-time voice, a <b>sentence chunker</b> (Devanagari-aware) starts text-to-speech before the LLM finishes, which optimises <b>time to first audio</b>.',
     c: `HARD = re.compile(r"([.!?।]+)(\\s+|$)")   # incl. danda\nfor chunk in chunk_for_tts(engine.stream_reply(text)):\n    play(tts.synth(chunk, persona.voice_id))` },
   { t: 'Living paintings', tags: ['LIVE'], a: '#1fe0cf', compare: true,
-    p: 'Every painting here is two images: the art, painted with <b>Nano Banana 3</b>, and a depth map estimated by <b>Depth Anything V2</b>. A small <b>WebGL shader</b> shifts each pixel by its depth as you move, so a flat painting becomes a stage set. The loops are <b>Veo 3.1</b> clips whose first and last frame are the same painting, so they wrap with no cut. Drag the slider to see what the machine sees.',
+    p: 'Every painting here is two images: the art, painted with <b>Nano Banana 3</b>, and a depth map estimated by <b>Depth Anything V2</b>. A small <b>WebGL shader</b> shifts each pixel by its depth as you move, so a flat painting becomes a stage set. The loops are <b>Veo 3.1</b> clips, each eased back into its own opening with a one-second crossfade, so they wrap with no cut. Drag the slider to see what the machine sees.',
     c: `// find the texel that lands here: q = uv + off * (depth(q) - focus)\nvec2 q = uv;\nfor (int i = 0; i < 4; i++)\n  q = uv + off * (texture2D(dep, q).r - focus);\ngl_FragColor = texture2D(img, q);` },
 ];
 
@@ -44,7 +44,7 @@ const frame = (s, i) => {
   const num = `<span class="stage-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>`;
   if (s.compare) {
     return `<figure class="stage-frame stage-frame--compare" data-depth-host style="--cut:50%">
-      <img src="/loops/bhai.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Raghu Bhai's chai stall, the painting used for the depth comparison." data-depth="/depth/loop-bhai.webp" data-focus=".55" data-strength=".02" style="object-position:40% 45%" />
+      <img src="/depth/loop-bhai-art.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Raghu Bhai's chai stall, the painting used for the depth comparison." data-depth="/depth/loop-bhai.webp" data-focus=".55" data-strength=".02" style="object-position:40% 45%" />
       <img class="depth-view" src="/depth/loop-bhai.webp" width="640" height="360" loading="lazy" decoding="async" alt="The same scene as a depth map: near things bright, far things dark." style="object-position:40% 45%" />
       <span class="compare-line" aria-hidden="true"></span>
       <span class="compare-tag compare-tag--l" aria-hidden="true">Painting</span><span class="compare-tag compare-tag--r" aria-hidden="true">Depth</span>
