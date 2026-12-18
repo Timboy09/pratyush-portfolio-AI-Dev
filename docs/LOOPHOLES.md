@@ -64,8 +64,9 @@ Tested in the QA run (`ux/resil.cjs`, 16 checks).
   the spoken form of the line).
 - **Small tap targets.** Reply tools were 29 px tall on phones and 18 px on iPad, and some links 12 px. Every control
   is now at least 44 px on touch screens.
-- **The Playbook on phones** shows each A4 page whole, so its body text is too small to read. The bar now says
-  "Pinch to read" beside the PDF download, and its links are easier to tap.
+- **The Playbook on phones** showed each A4 page shrunk to fit, so its text was 5-9 px. On screens up to 860 px the
+  pages now reflow into one column: pictures on top, text at 14-16 px, every grid stacked. Print and desktop keep the
+  A4 layout, and the PDF was regenerated from it (with the loop copy corrected).
 
 ## Open (needs your call)
 

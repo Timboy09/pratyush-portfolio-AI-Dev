@@ -211,20 +211,77 @@ em.q { font-style: normal; color: var(--marigold); }
   .pb-bar .pb-dl { padding: .65rem 1rem; border: 1px solid #ffb21a; color: #ffb21a; border-radius: 999px; }
   .pb-bar .pb-dl:hover { background: #ffb21a; color: #050409; }
   .pb-bar a:focus-visible { outline: 2px solid #ffb21a; outline-offset: 3px; }
-  @media (max-width: 860px) { .sheet { zoom: var(--fit, 1); } }
-  /* phones: the A4 pages are shown whole, so say how to read them up close */
-  .pb-hint { display: none; color: #9a8fb0; font-size: 10px; letter-spacing: .14em; }
-  @media (max-width: 860px) { .pb-hint { display: inline; } .pb-bar { padding-block: .35rem; gap: .6rem; } .pb-bar a { padding-block: .9rem; } .pb-bar .pb-dl { padding: .8rem .9rem; } }
+  .pb-bar a { padding-block: .4rem; }
+}
+
+/* ---------- phones: the pages reflow into one readable column (print and desktop keep the A4 layout) ---------- */
+@media screen and (max-width: 860px) {
+  body { padding: 0 0 2rem; font-size: 15px; }
+  .pb-bar { margin: 0 0 14px; padding: .35rem 1rem; gap: .6rem; }
+  .pb-bar a { padding-block: .9rem; }
+  .pb-bar .pb-dl { padding: .8rem .9rem; }
+  .sheet { width: auto; height: auto; margin: 0 10px 14px; border-radius: 6px; box-shadow: 0 14px 40px rgb(0 0 0 / .6); }
+  .pad, .sprockets .pad { position: relative; inset: auto; padding: 26px 20px 18px; }
+  .sprockets::before, .sprockets::after { width: 7px; background-size: 7px 9px; }
+  .sprockets .pad { padding-inline: 22px; }
+  .foot { position: static; padding: 4px 22px 22px; gap: 1rem; font-size: 9.5px; line-height: 1.5; letter-spacing: .16em; }
+
+  /* type: nothing under 13px that has to be read */
+  .reel { font-size: 10px; letter-spacing: .2em; gap: .6rem; }
+  .kicker { font-size: 11px; letter-spacing: .26em; line-height: 1.4; }
+  .lede, .lede[style] { font-size: 16.5px !important; line-height: 1.55; }
+  h2.display[style] { font-size: clamp(38px, 11.5vw, 56px) !important; margin-top: 14px !important; }
+  .quote { font-size: 27px; }
+  .six p, .card .tx, .panel p, .panel li, .fr p, .tech p, .cut p, .stack p, .step p, .lessons p, .music .note, .ticket p small { font-size: 14px; line-height: 1.5; }
+  .six h3, .tech h3, .step h3, .lessons b { font-size: 15.5px; }
+  .ticket p { font-size: 15px; }
+  .card dt, .type small, .sw, .music .role { font-size: 10px; letter-spacing: .16em; }
+  .words span, .vox, .sfx span { font-size: 12px; }
+  .code { font-size: 12px; overflow-x: auto; white-space: pre; }
+
+  /* one column */
+  .six, .cast, .split, .type, .tech, .cuts, .stack, .call, .lessons { grid-template-columns: minmax(0, 1fr); }
+  .stamp small { font-size: 10px; }
+  .six { gap: 10px; }
+  .cast { gap: 14px; }
+  .card { grid-template-rows: 210px auto; }
+  .card .tx { padding: 12px 16px 16px; gap: 8px; }
+  .swatches { grid-template-columns: repeat(3, 1fr); }
+  .sw { height: 74px; padding: 8px; }
+  .fr { grid-template-columns: 112px 1fr; gap: 12px; }
+  .fr img { width: 112px; height: 72px; }
+  .fr h3 { font-size: 17px; }
+  .ticket { grid-template-columns: 52px 1fr; }
+  .ticket p { padding: 10px 14px; }
+  .step { grid-template-columns: 44px 1fr; gap: 12px; padding: 12px 14px; }
+  .step .box { width: 44px; height: 44px; }
+  .music { width: auto; padding: 24px 16px 20px; }
+  .music .hi { font-size: 38px; } .music .name { font-size: 32px; } .music .fn { font-size: 21px; }
+
+  /* the cover: picture on top, words below it */
+  .cover { display: flex; flex-direction: column; }
+  .cover .art { position: relative; inset: auto; aspect-ratio: 4 / 3.4; margin-bottom: -64px; }
+  .cover .top { top: 16px; left: 18px; right: 18px; }
+  .cover .title, .cover .sub, .cover .billing { position: relative; inset: auto; padding-inline: 20px; }
+  .cover .title .hi { font-size: 32px; }
+  .cover .title .display { font-size: clamp(52px, 16vw, 78px); }
+  .cover .sub { margin-top: 18px; font-size: 16.5px; }
+  .cover .billing { margin: 20px 20px 22px; padding: 14px 0 0; font-size: 9.5px; line-height: 1.8; }
+  .cert { position: relative; right: auto; bottom: auto; align-self: flex-start; width: 172px; margin: 20px 0 0 22px; padding: 12px; }
+  .cert .t { font-size: 9px; }
+
+  /* pictures that were pinned to the page edges now sit in the flow */
+  .thesis .band { position: relative; height: auto; aspect-ratio: 16 / 10; }
+  .thesis .pad { top: auto; margin-top: -48px; }
+  .stamp { position: relative; right: auto; bottom: auto; display: inline-block; margin: 4px 0 18px 22px; font-size: 26px; }
+  .band-end { position: relative; left: auto; right: auto; bottom: auto; height: 230px; margin: 10px 10px 12px; }
+  .band-end p { left: 18px; right: 18px; bottom: 16px; font-size: 21px; }
+  .end { position: relative; height: 240px; }
 }
 </style>
 </head>
 <body>
-<nav class="pb-bar" aria-label="Playbook"><a href="/">← CineMachine</a><span class="pb-hint" aria-hidden="true">Pinch to read</span><a class="pb-dl" href="CineMachine-What-Makes-It-Work.pdf" download>Download PDF ↓</a></nav>
-<script>
-  // phones: scale the A4 sheets to fit the screen instead of scrolling sideways
-  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(1, (innerWidth - 16) / 794).toFixed(3));
-  fit(); addEventListener('resize', fit);
-</script>
+<nav class="pb-bar" aria-label="Playbook"><a href="/">← CineMachine</a><a class="pb-dl" href="CineMachine-What-Makes-It-Work.pdf" download>Download PDF ↓</a></nav>
 
 <!-- ======================= 1. COVER ======================= -->
 <section class="sheet cover">
@@ -386,7 +443,7 @@ em.q { font-style: normal; color: var(--marigold); }
       <div><p class="spec mono" style="font-size:18pt;color:var(--teal)">Code()</p><small>JetBrains Mono · the machine</small></div>
     </div>
     <div class="tech">
-      <div><div><h3>Living paintings</h3><p>Veo 3.1 loops whose first frame equals the last: no visible cut, an invisible fade into motion.</p></div></div>
+      <div><div><h3>Living paintings</h3><p>Veo 3.1 loops, each eased back into its own opening with a one-second crossfade: no visible cut on the wrap.</p></div></div>
       <div><div><h3>Depth parallax</h3><p>Depth Anything V2 + a WebGL shader: 2.5D that bends but never tears.</p></div></div>
       <div><div><h3>The Director</h3><p>A virtual camera cuts a new shot per line and punches in on "!", always inside the painting.</p></div></div>
       <div><div><h3>Voice-driven light</h3><p>The character's lamp breathes with their real voice (Web Audio analyser).</p></div></div>
