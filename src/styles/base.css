@@ -116,3 +116,9 @@ button, input { font: inherit; color: inherit; }
 
 main { overflow-x: clip; } /* the tilted ticker bleeds past the edges on purpose */
 html.motion-paused *, html.motion-paused *::before, html.motion-paused *::after { animation-play-state: paused !important; }
+
+/* fingers, not cursors: header controls at least 44px to tap */
+@media (pointer: coarse) {
+  .pill { min-height: 44px; }
+  .brand { min-height: 44px; }
+}

@@ -1,28 +1,54 @@
 // The Live Booth: streaming chat + long-term memory + voice + AI Censor Board.
 import { CHARACTERS, DEFAULT_SCENE } from './characters.js';
-import { getVoice, markReady, prewarm, signed, splitSig, voiceStatus, VU } from './voice.js';
+import { getVoice, markReady, prewarm, signed, voiceStatus, VU } from './voice.js';
+import { streamChat, load, save, pack, unpack } from './chat-stream.js';
 import { chatSlate } from './slate.js';
 import { playScene, initCinema } from './cinema.js';
 import { duck, sfx } from './sound.js';
 import { primeLoop, playLoop, stopLoop, initLoops } from './loops.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-const state = { active: 'bhai', cast: new Map(), busy: false, audio: null, lastScene: null };
+const state = { active: 'bhai', cast: new Map(), audio: null, lastScene: null };
+const STORE = 'cm-booth-v1';
 
 function initCast() {
-  for (const c of CHARACTERS) state.cast.set(c.id, { ...c, messages: [{ role: 'assistant', content: c.opening }], facts: [] });
+  const kept = load(STORE);
+  for (const c of CHARACTERS) {
+    const t = unpack(kept.cast?.[c.id], [{ role: 'assistant', content: c.opening }]);
+    t.messages[0] = { role: 'assistant', content: c.opening }; // always today's opening (it has a studio take)
+    state.cast.set(c.id, { ...c, ...t });
+  }
+  for (const k of Array.isArray(kept.custom) ? kept.custom : []) {
+    if (!k?.custom?.name || !k.id) continue;
+    state.cast.set(k.id, customCard(k.id, k.custom, k.poster || {}, k.opening, k.openingSig, unpack(k, [])));
+  }
+  if (state.cast.has(kept.active)) state.active = kept.active;
+}
+
+/** Keep every conversation on this device (forged characters too), so a refresh loses nothing. */
+function persist() {
+  const cast = {}, custom = [];
+  for (const c of state.cast.values()) {
+    if (c.custom) custom.push({ id: c.id, custom: c.custom, poster: c.poster, opening: c.opening, openingSig: c.openingSig, ...pack(c.messages, c.facts) });
+    else if (c.messages.length > 1 || c.facts.length) cast[c.id] = pack(c.messages, c.facts);
+  }
+  save(STORE, { active: state.active, cast, custom: custom.slice(-6) });
+}
+
+function customCard(id, persona, poster, opening, openingSig, kept) {
+  signed(opening, openingSig);
+  return {
+    id, custom: persona, poster, openingSig, name: persona.name, short: persona.name.split(' ')[0], titleHi: poster.titleHi, title: poster.title,
+    tagline: persona.tagline, lang: persona.language, color: poster.primary, accent: poster.accent,
+    opening, chips: ['Tell me about yourself', 'What happened next?', 'Mera din kharab tha aaj'],
+    messages: kept?.messages?.length ? kept.messages : [{ role: 'assistant', content: opening, sig: openingSig }], facts: kept?.facts || [],
+  };
 }
 
 /** Add a character forged in the Factory. */
 export function addCustom({ persona, poster, opening, openingSig }) {
-  signed(opening, openingSig);
   const id = `custom-${Date.now().toString(36)}`;
-  state.cast.set(id, {
-    id, custom: persona, name: persona.name, short: persona.name.split(' ')[0], titleHi: poster.titleHi, title: poster.title,
-    tagline: persona.tagline, lang: persona.language, color: poster.primary, accent: poster.accent,
-    opening, chips: ['Tell me about yourself', 'What happened next?', 'Mera din kharab tha aaj'],
-    messages: [{ role: 'assistant', content: opening }], facts: [],
-  });
+  state.cast.set(id, customCard(id, persona, poster, opening, openingSig));
   renderTickets();
   select(id, true);
 }
@@ -42,6 +68,7 @@ function renderTickets() {
       <span class="ticket-text"><b></b><small></small></span>`;
     b.querySelector('b').textContent = c.name;
     b.querySelector('small').textContent = c.tagline || '';
+    b.classList.toggle('is-new', !!c.unread);
     b.addEventListener('click', () => { if (c.id !== state.active) sfx.tear(); select(c.id); });
     box.append(b);
   }
@@ -94,6 +121,7 @@ function renderLog() {
   const log = $('#log');
   log.innerHTML = '';
   c.messages.forEach((m, i) => log.append(bubble(m, i)));
+  if (c.typing) log.append(c.typing); // a reply still on its way: it keeps streaming into this bubble
   log.scrollTop = log.scrollHeight;
 }
 
@@ -125,10 +153,14 @@ function renderChips() {
 }
 
 export function select(id, scroll = false) {
-  if (!state.cast.has(id) || state.busy) return;
+  if (!state.cast.has(id)) return;
   state.active = id;
   const c = state.cast.get(id);
-  document.querySelectorAll('.ticket').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.id === id)));
+  c.unread = false;
+  document.querySelectorAll('.ticket').forEach((t) => { t.setAttribute('aria-selected', String(t.dataset.id === id)); if (t.dataset.id === id) t.classList.remove('is-new'); });
+  toggleBusy(!!c.busy); renderReset();
+  if (c.draft) { $('#msg').value = c.draft; c.draft = null; }
+  persist();
   $('#screen-name').textContent = c.name;
   $('#screen-tag').textContent = c.lang || '';
   $('.screen').style.setProperty('--c', c.color);
@@ -140,52 +172,45 @@ export function select(id, scroll = false) {
 /* ---------- actions ---------- */
 async function send(text) {
   text = text.trim();
-  if (!text || state.busy) return;
   const c = state.cast.get(state.active);
+  if (!text || c.busy) return;
   sfx.tick();
-  state.busy = true; toggleBusy(true);
+  c.busy = new AbortController(); toggleBusy(true);
   c.messages.push({ role: 'user', content: text });
   renderLog();
 
-  const log = $('#log');
   const li = document.createElement('li');
   li.className = 'msg msg--char msg--typing'; li.style.setProperty('--c', c.color);
   const p = document.createElement('p'); p.innerHTML = '<span class="typing" aria-label="typing"><i></i><i></i><i></i></span>';
-  li.append(p); log.append(li); log.scrollTop = log.scrollHeight;
+  li.append(p); c.typing = li;
+  const log = $('#log'); log.append(li); log.scrollTop = log.scrollHeight;
+  const here = () => state.active === c.id;
 
   const t0 = performance.now();
   let reply = '', first = 0;
   try {
-    const res = await fetch('/api/chat', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ...payload(c), messages: c.messages.slice(-16), memory: c.facts }),
-    });
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Error ${res.status}`);
-    const reader = res.body.getReader();
-    const dec = new TextDecoder();
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      if (!first) { first = performance.now() - t0; $('#tm-ttft').textContent = `first token ${(first / 1000).toFixed(2)}s`; }
-      reply += dec.decode(value, { stream: true });
-      richText(p, stripName(splitSig(reply)[0], c.name));
-      log.scrollTop = log.scrollHeight;
-    }
-    const [said, sig] = splitSig(reply);
+    const [said, sig] = await streamChat({ ...payload(c), messages: c.messages.slice(-16).map(({ role, content }) => ({ role, content })), memory: c.facts }, (so) => {
+      if (!first) { first = performance.now() - t0; if (here()) $('#tm-ttft').textContent = `first token ${(first / 1000).toFixed(2)}s`; }
+      richText(p, stripName(so, c.name));
+      if (here()) log.scrollTop = log.scrollHeight;
+    }, c.busy.signal);
     reply = stripName(said, c.name).trim() || '…';
     signed(reply, sig);
-    c.messages.push({ role: 'assistant', content: reply });
+    c.messages.push({ role: 'assistant', content: reply, sig });
   } catch (err) {
-    c.messages.pop(); // let them retry the same line
-    $('#msg').value = text;
-    li.remove();
-    toast(err.message);
+    const last = c.messages.at(-1);
+    if (last?.role === 'user' && last.content === text) c.messages.pop(); // let them retry the same line
+    if (here()) $('#msg').value = text; else c.draft = text;
+    if (!err.quiet || here()) toast(err.message);
   } finally {
-    state.busy = false; toggleBusy(false);
+    c.busy = null; c.typing = null; li.remove();
+    if (here()) toggleBusy(false);
   }
-  if (!reply) return;
+  persist();
+  if (!reply) { if (here()) renderLog(); return; }
   prewarm(`${c.id}::${reply}`, { ...payload(c), text: reply });
-  renderLog();
+  if (here()) { renderLog(); renderReset(); }
+  else { c.unread = true; document.querySelector(`.ticket[data-id="${c.id}"]`)?.classList.add('is-new'); }
   remember(c, text, reply);
 }
 
@@ -196,7 +221,7 @@ async function remember(c, user, reply) {
     const res = await fetch('/api/memory', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ user, reply, facts: c.facts }) });
     if (!res.ok) return;
     const { facts } = await res.json();
-    if (facts?.length) { c.facts.push(...facts); c.facts = c.facts.slice(-12); c._newFacts = facts.length; if (c.id === state.active) { renderMemory(); sfx.pen(); } }
+    if (facts?.length) { c.facts.push(...facts); c.facts = c.facts.slice(-12); c._newFacts = facts.length; persist(); if (c.id === state.active) { renderMemory(); sfx.pen(); } }
   } catch { /* memory is best-effort */ }
 }
 
@@ -309,16 +334,43 @@ function showCertificate(c, reply, d) {
   setTimeout(() => sfx.stamp(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520);
 }
 
+/** While a reply streams, Send becomes Stop (the composer's submit cancels it). */
 function toggleBusy(b) {
-  $('#send').disabled = b;
-  $('#send').textContent = b ? 'Typing…' : 'Send';
+  const btn = $('#send');
+  btn.textContent = b ? 'Stop' : 'Send';
+  btn.classList.toggle('is-stop', b);
+  btn.setAttribute('aria-label', b ? 'Stop this reply' : 'Send');
+  $('#msg').required = !b;
+}
+
+/** "Start over": forget this character's conversation and what they remember (two taps, so it is never an accident). */
+function renderReset() {
+  const btn = $('#memory-reset'); if (!btn) return;
+  const c = state.cast.get(state.active);
+  btn.hidden = c.messages.length < 2 && !c.facts.length;
+  btn.textContent = 'Start over'; btn.classList.remove('is-armed');
+}
+
+function initReset() {
+  const btn = $('#memory-reset'); if (!btn) return;
+  btn.addEventListener('click', () => {
+    if (!btn.classList.contains('is-armed')) {
+      btn.classList.add('is-armed'); btn.textContent = 'Forget it all?';
+      clearTimeout(btn._h); btn._h = setTimeout(renderReset, 3500); return;
+    }
+    const c = state.cast.get(state.active);
+    c.busy?.abort();
+    c.messages = c.messages.slice(0, 1); c.facts = [];
+    persist(); renderLog(); renderMemory(); renderReset();
+    toast(`${c.short || c.name} has forgotten everything. Fresh start.`);
+  });
 }
 
 export function toast(text) {
   let t = $('.toast');
   if (!t) { t = document.createElement('div'); t.className = 'toast'; t.role = 'status'; document.body.append(t); }
   t.textContent = text; t.classList.add('show');
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 4200);
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), Math.max(4200, text.length * 70));
 }
 
 function initMic() {
@@ -339,8 +391,13 @@ function initMic() {
 }
 
 export function initBooth() {
-  initWorld(); initCast(); renderTickets(); select('bhai'); initMic();
+  initWorld(); initCast(); renderTickets(); select(state.active); initMic(); initReset();
   initCinema(() => state.lastScene?.());
-  $('#composer').addEventListener('submit', (e) => { e.preventDefault(); const v = $('#msg').value; $('#msg').value = ''; send(v); });
+  $('#composer').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const c = state.cast.get(state.active);
+    if (c.busy) { c.busy.abort(); return; }
+    const v = $('#msg').value; $('#msg').value = ''; send(v);
+  });
   $('#cert').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 }

@@ -43,6 +43,30 @@ and with the snap gone it reads as a breath.
 The site, README and storyboard said the loops' first and last frames were the same painting. They were not; the copy
 now says how the wrap is made.
 
+### 5. Visitors lost their place, or got stuck
+Found by walking the site as a visitor on six screens (desktop to iPhone SE) and breaking the network on purpose.
+Tested in the QA run (`ux/resil.cjs`, 16 checks).
+
+- **A refresh wiped every conversation**, including what the "long-term memory" had learned. Both booths now keep
+  each character's conversation and memory on the visitor's own device (`localStorage`). Forged characters are kept
+  too, along with the signatures that let their saved lines be voiced after a reload. **Start over** clears one
+  character, with a second tap to confirm.
+- **New Faces forgot you.** Each turn replaced the memory with that turn's new facts, so a turn with nothing new wiped
+  it. Facts now add up, as they do on the main stage. On phones the memory panel was hidden; it now folds out from the
+  booth header.
+- **A stalled reply hung on "Typing…" forever.** Replies now give up after 30 s without a first word, or 20 s of
+  silence, and the message goes back in the box. While a reply streams, **Send becomes Stop**.
+- **Errors spoke server.** "Error 500" and "Failed to fetch" now read as what to do: offline, try again, or wait a
+  minute. Voice errors too.
+- **You couldn't change character while one was typing.** The ticket now switches at once. The reply still lands with
+  the character who wrote it, and their ticket gets a dot.
+- **Take 2 recorded the same line twice.** New Faces' "Perform it" now reuses the reply's recording (cache keys use
+  the spoken form of the line).
+- **Small tap targets.** Reply tools were 29 px tall on phones and 18 px on iPad, and some links 12 px. Every control
+  is now at least 44 px on touch screens.
+- **The Playbook on phones** shows each A4 page whole, so its body text is too small to read. The bar now says
+  "Pinch to read" beside the PDF download, and its links are easier to tap.
+
 ## Open (needs your call)
 
 - **Rate limits are per server instance.** `rateLimit()` keeps counts in memory, so a cold start or a second instance
@@ -53,5 +77,3 @@ now says how the wrap is made.
 - **Forged characters write their own system prompt.** The Character Factory's card is sent back by the browser, so a
   visitor can steer a forged character freely. Replies stay capped (400 tokens, the hard rules still apply, rate limited),
   so the worst case is a slow free chatbot, but it is the softest spot left.
-- **Take 2 records twice.** New Faces' "Perform it" asks for the reply again under a different key, so it does not reuse
-  the audio already recorded in the background. It costs one Live call and some waiting, not quota.

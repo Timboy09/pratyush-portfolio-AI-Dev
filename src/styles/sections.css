@@ -229,3 +229,23 @@
 .booth-grid > *, .screen, .tickets { min-width: 0; }
 .screen-head { flex-wrap: wrap; }
 @media (max-width: 560px) { .composer .btn { padding-inline: 1rem; } .screen-who small { display: none; } }
+
+/* ---------- the booth keeps your place ---------- */
+.ticket { position: relative; }
+.ticket.is-new::after { content: ''; position: absolute; top: .55rem; right: .55rem; width: .55rem; height: .55rem; border-radius: 50%; background: var(--marigold); box-shadow: 0 0 0 3px rgb(255 178 26 / .22); }
+@media (prefers-reduced-motion: no-preference) { .ticket.is-new::after { animation: new-pulse 1.6s ease-in-out infinite; } }
+@keyframes new-pulse { 50% { box-shadow: 0 0 0 7px rgb(255 178 26 / 0); } }
+.memory-reset { margin-top: .7rem; padding: .45rem .8rem; border: 1px dashed #b89f6c; border-radius: 999px; background: none; color: #6b5d43; font: 500 .72rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.memory-reset:hover { border-color: var(--red); color: var(--red); }
+.memory-reset.is-armed { border-style: solid; border-color: var(--red); background: var(--red); color: var(--paper); }
+#send.is-stop { background: var(--ink-2, #15111f); color: var(--paper); box-shadow: 4px 4px 0 var(--red); }
+#send.is-stop::before { content: ''; display: inline-block; width: .62em; height: .62em; margin-right: .45em; background: var(--red); border-radius: 2px; vertical-align: .02em; }
+
+/* ---------- fingers, not cursors: every control at least 44px to tap ---------- */
+@media (pointer: coarse) {
+  .msg-tools { flex-wrap: wrap; }
+  .tool { min-height: 44px; padding: .55rem .75rem; font-size: .8rem; }
+  .chip { min-height: 44px; }
+  .roll-playbook, .finale-top { display: inline-block; padding-block: .9rem; }
+  .memory-reset { min-height: 44px; padding-inline: 1.1rem; }
+}

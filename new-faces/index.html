@@ -126,10 +126,12 @@
         <h2 class="nb-name" id="nb-name"></h2>
         <p class="nb-meta"></p>
         <button type="button" class="btn btn--hot nb-scene">▶ Play their scene</button>
-        <div class="nb-memwrap">
-          <p class="nb-label">What they remember about you</p>
+        <details class="nb-memwrap" open>
+          <summary class="nb-label">What they remember about you <span class="nb-memcount"></span></summary>
           <ul class="nb-mem"></ul>
-        </div>
+          <p class="nb-kept">Kept on this device only.</p>
+          <button type="button" class="nb-reset" hidden>Start over</button>
+        </details>
       </aside>
       <div class="nb-main">
         <div class="nb-head"><p class="nb-label">Screen-test booth · live</p><button type="button" class="nb-close" aria-label="Close the booth">✕</button></div>
@@ -138,7 +140,7 @@
         <form class="nb-form">
           <label class="sr-only" for="nb-input">Say something</label>
           <input class="nb-input" id="nb-input" autocomplete="off" maxlength="600" placeholder="Say something… Hinglish welcome" />
-          <button class="btn btn--hot" type="submit">Send</button>
+          <button class="btn btn--hot nb-send" type="submit">Send</button>
         </form>
         <p class="nb-err" role="alert"></p>
       </div>
