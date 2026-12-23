@@ -37,8 +37,9 @@ function fallBack(v) {
   v.play().catch(() => {});
 }
 // small screens get the 720px cut, except full-screen players (data-loop-full), which a phone stretches ~6x to fill its height
-export const loopSrc = (name, full = false) =>
-  `/loops/${name}${full && hdLoop(name) ? '-hd' : small.matches && !full ? '-sm' : ''}.${ext}`;
+// data-loop-sharp keeps a full-bleed loop (the hero) off the 720px cut on phones, where it covers ~2400 device px
+export const loopSrc = (name, full = false, sharp = false) =>
+  `/loops/${name}${full && hdLoop(name) ? '-hd' : small.matches && !full && !sharp ? '-sm' : ''}.${ext}`;
 /** The still under a loop: its own first frame, from the same cut the player will stream. */
 export const loopStill = (name, full = false) => `/loops/${name}${full && hdLoop(name) ? '-hd' : ''}.webp`;
 
@@ -64,7 +65,7 @@ export function primeLoop(v, name) {
 export function playLoop(v, force = false) {
   if (!loopsAllowed() || (!force && !onScreen.has(v))) return;
   if (v.dataset.loopActive === '0') return;
-  const want = new URL(loopSrc(v.dataset.loop, v.dataset.loopFull === '1'), location.href).href;
+  const want = new URL(loopSrc(v.dataset.loop, v.dataset.loopFull === '1', v.dataset.loopSharp === '1'), location.href).href;
   if (v.src !== want) v.src = want;
   v.play().catch(() => {});
   // an HD cut that has not started within HD_PATIENCE hands over to the 1280 cut (the still covers the wait)

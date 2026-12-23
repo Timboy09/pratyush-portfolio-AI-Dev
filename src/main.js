@@ -29,6 +29,12 @@ initPalace();
 const hero = document.querySelector('.hero');
 const rainFx = rain(hero.querySelector('.rain'));
 parallax(hero);
+// the hero loop fills a wide screen: let it take the HD cut there; phones get the 1280 cut (data-loop-sharp)
+{
+  const heroLoop = hero.querySelector('video[data-loop]'), wide = matchMedia('(min-width: 761px)');
+  const size = () => { heroLoop.dataset.loopFull = wide.matches ? '1' : '0'; };
+  size(); wide.addEventListener('change', size);
+}
 motionToggle(document.getElementById('motion-toggle'), () => rainFx.sync());
 
 renderPosters(document.getElementById('poster-track'), (id) => select(id, true));
