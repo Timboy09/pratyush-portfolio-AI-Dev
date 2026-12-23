@@ -178,7 +178,7 @@ html:not(.js) .leader, html.no-leader .leader { display: none; }
 .canvas-title { margin: 0; font: 400 5.4cqw/.9 var(--f-display); text-transform: uppercase; letter-spacing: .02em; color: #1d130c; text-shadow: .3cqw .3cqw 0 rgb(232 38 27 / .85); mix-blend-mode: multiply; filter: url(#paint); }
 @supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
-    .canvas-title { animation: paint-in linear both; animation-timeline: view(); animation-range: entry 40% cover 45%; }
+    .canvas-title { animation: paint-in linear both; animation-timeline: view(); animation-range: entry 20% cover 32%; }
   }
 }
 @keyframes paint-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

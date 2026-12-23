@@ -8,6 +8,7 @@ import './styles/base.css';
 import './styles/hero.css';
 import './styles/sections.css';
 import './styles/show.css';
+import './styles/palace.css';
 import { motionToggle, parallax, rain, skyline } from './js/hero.js';
 import { renderPosters } from './js/showing.js';
 import { initBooth, select } from './js/booth.js';
@@ -19,9 +20,11 @@ import { initFactory } from './js/factory.js';
 import { LINKS } from './js/config.js';
 import { leader } from './js/leader.js';
 import { initSound } from './js/sound.js';
+import { initPalace } from './js/palace.js';
 
 initSound();
 leader();
+initPalace();
 
 const hero = document.querySelector('.hero');
 skyline(hero.querySelector('.hero-skyline'));

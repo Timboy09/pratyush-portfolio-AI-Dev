@@ -35,13 +35,37 @@ export function renderPosters(track, onPick) {
     track.append(li);
   });
 
-  // Distance the rail must travel; the CSS animation reads it from --dist.
+  // Pinned on desktop, the posters must fit the screen they're pinned to: on a wide, short window
+  // a fixed poster size spilled past the bottom and clipped the cards and their buttons.
   const section = track.closest('.showing');
+  const sticky = section.querySelector('.showing-sticky');
+  const fit = () => {
+    section.style.removeProperty('--pw'); section.classList.remove('is-free');
+    if (getComputedStyle(sticky).position !== 'sticky') return;
+    const cs = getComputedStyle(sticky);
+    const kids = [...sticky.children].filter((k) => k.offsetParent !== null);
+    const gap = parseFloat(cs.rowGap) || 0;
+    for (let i = 0; i < 3; i++) {
+      const need = kids.reduce((n, k) => n + k.offsetHeight, 0) + gap * (kids.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      const over = need - sticky.clientHeight;
+      if (over <= 0) break;
+      const p = track.firstElementChild;
+      // a poster's height is about 4/3 of its width plus the type block, so shrink the width by 3/4 of the overflow
+      const w = p.offsetWidth - over * 0.75 - 4;
+      // too short a screen to pin posters at a readable size: let the rail scroll on its own instead
+      if (w < 240) { section.style.removeProperty('--pw'); section.classList.add('is-free'); return; }
+      section.style.setProperty('--pw', `${w}px`);
+    }
+  };
+  // Distance the rail must travel; the CSS animation reads it from --dist.
   const measure = () => {
-    const dist = Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
+    fit();
+    const dist = section.classList.contains('is-free') ? 0 : Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
     section.style.setProperty('--dist', `${dist}px`);
   };
-  new ResizeObserver(measure).observe(track);
-  addEventListener('resize', measure);
+  let t = 0;
+  const later = () => { cancelAnimationFrame(t); t = requestAnimationFrame(measure); };
+  addEventListener('resize', later);
+  document.fonts?.ready.then(later);
   measure();
 }

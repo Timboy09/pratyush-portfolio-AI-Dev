@@ -346,26 +346,32 @@ function toggleBusy(b) {
   $('#msg').required = !b;
 }
 
-/** "Start over": forget this character's conversation and what they remember (two taps, so it is never an accident). */
+/** Reset memory: forget this character's conversation and what they remember (two taps, so it is never an accident). */
 function renderReset() {
   const btn = $('#memory-reset'); if (!btn) return;
   const c = state.cast.get(state.active);
-  btn.hidden = c.messages.length < 2 && !c.facts.length;
-  btn.textContent = 'Start over'; btn.classList.remove('is-armed');
+  clearTimeout(btn._h);
+  btn.disabled = c.messages.length < 2 && !c.facts.length;
+  btn.classList.remove('is-armed');
+  btn.querySelector('span').textContent = 'Reset memory';
+  btn.setAttribute('aria-label', `Reset memory: ${c.short || c.name} forgets this conversation`);
+  btn.title = btn.disabled ? 'Nothing to forget yet' : `${c.short || c.name} forgets everything you've said`;
 }
 
 function initReset() {
   const btn = $('#memory-reset'); if (!btn) return;
   btn.addEventListener('click', () => {
+    const c = state.cast.get(state.active);
     if (!btn.classList.contains('is-armed')) {
-      btn.classList.add('is-armed'); btn.textContent = 'Forget it all?';
+      btn.classList.add('is-armed'); btn.querySelector('span').textContent = 'Tap again to forget';
+      btn.setAttribute('aria-label', `Confirm: ${c.short || c.name} forgets everything`);
       clearTimeout(btn._h); btn._h = setTimeout(renderReset, 3500); return;
     }
-    const c = state.cast.get(state.active);
     c.busy?.abort();
     c.messages = c.messages.slice(0, 1); c.facts = [];
     persist(); renderLog(); renderMemory(); renderReset();
     toast(`${c.short || c.name} has forgotten everything. Fresh start.`);
+    $('#msg')?.focus({ preventScroll: true });
   });
 }
 
