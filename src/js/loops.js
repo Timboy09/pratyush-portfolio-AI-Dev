@@ -14,7 +14,7 @@ const probe = document.createElement('video');
 const ext = probe.canPlayType('video/mp4; codecs="avc1.640028"') ? 'mp4' : 'webm';
 // 2560×1440 cuts (Real-ESRGAN video x2 mixed 50/50 with the source, docs/LOOP-UPSCALE.md) for full-screen players.
 // Only where the 1280 cut would be stretched past ~1.25x in device pixels, and never on data saver or a 2G/3G link.
-const HD = new Set(['bhai', 'pandit', 'kaala', 'coach']);
+const HD = new Set(['bhai', 'pandit', 'kaala', 'coach', 'hero']);
 const slowLink = () => saveData() || /2g|3g/.test(navigator.connection?.effectiveType || '');
 const coverPx = () => Math.max(innerWidth, (innerHeight * 16) / 9) * Math.min(devicePixelRatio || 1, 3);
 // canPlayType above vouches only for a 1080p-class stream: ask whether this device decodes the 1440p cut smoothly.
