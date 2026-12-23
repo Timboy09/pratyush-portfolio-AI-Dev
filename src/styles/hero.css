@@ -26,10 +26,11 @@
   font: 400 clamp(3.6rem, 9.6vw, 9.8rem)/.86 var(--f-display); letter-spacing: .01em; text-transform: uppercase; }
 .ht-cine { color: var(--paper); text-shadow: 5px 5px 0 var(--red), 10px 10px 0 rgb(0 0 0 / .5); }
 .ht-machine { color: var(--marigold); text-shadow: 5px 5px 0 var(--red), 10px 10px 0 rgb(0 0 0 / .5); }
-.hero-name { margin: .5rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; }
-.hero-name b { font: 400 clamp(1.3rem, 2.2vw, 1.9rem)/1 var(--f-serif); color: var(--paper); padding: .35rem .85rem .45rem; border: 1.5px solid rgb(255 178 26 / .7); border-radius: 4px;
-  background: rgb(7 5 10 / .55); box-shadow: 3px 3px 0 var(--red); }
-.hero-name span { font: 500 clamp(.72rem, 1vw, .85rem)/1.2 var(--f-mono); letter-spacing: .26em; text-transform: uppercase; color: var(--paper-dim); }
+.hero-name { margin: .6rem 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.1rem; }
+.hero-name b { font: 400 clamp(1.5rem, 2.6vw, 2.2rem)/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--marigold);
+  text-shadow: 0 0 24px rgb(255 178 26 / .45), 0 2px 0 var(--red), 0 4px 0 rgb(0 0 0 / .6); }
+.hero-name span { font: 500 clamp(.68rem, .95vw, .82rem)/1.2 var(--f-mono); letter-spacing: .32em; text-transform: uppercase; color: rgb(255 255 255 / .55);
+  text-shadow: 0 0 10px rgb(255 178 26 / .2); }
 .hero-line { margin: .6rem 0 0; max-width: 40ch; font: 400 clamp(1.02rem, 1.45vw, 1.25rem)/1.45 var(--f-body); color: var(--paper); text-shadow: 0 2px 12px rgb(0 0 0 / .8); }
 .hero-line em { color: var(--marigold); font-style: normal; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: 1rem; }
