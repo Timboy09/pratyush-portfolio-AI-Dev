@@ -6,7 +6,7 @@
   <link rel="preload" href="/fonts/anton-latin-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/space-grotesk-latin-400.woff2" as="font" type="font/woff2" crossorigin />
   <title>CineMachine — AI characters that remember you</title>
-  <meta name="description" content="CineMachine: live Hinglish AI characters with long-term memory, voice and an AI censor board. Built on the open-source Kirdaar engine. A film by Pratyush Singh." />
+  <meta name="description" content="CineMachine: live Hinglish AI characters with long-term memory, voice and an AI censor board. Bolti tasveerein: the talkies that talk back. Built on the open-source Kirdaar engine." />
   <meta name="author" content="Pratyush Singh" />
   <meta name="theme-color" content="#0d0811" />
   <meta property="og:title" content="CineMachine — Now Showing" />
@@ -53,30 +53,27 @@
   <main id="top">
     <!-- ============ HERO: the billboard ============ -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-sky" aria-hidden="true"></div>
-      <div class="hero-sun" aria-hidden="true" data-depth="0.15"></div>
-      <svg class="hero-skyline" aria-hidden="true" data-depth="0.35" preserveAspectRatio="xMidYMax slice"></svg>
+      <div class="hero-art" data-depth="0.18" aria-hidden="true">
+        <img src="/art/hero.webp" srcset="/art/hero-sm.webp 1000w, /art/hero.webp 2400w" sizes="100vw" width="2400" height="1350" fetchpriority="high" decoding="async" alt="" />
+      </div>
+      <p class="sr-only">Painted scene: a rain-soaked Bombay street at night, where a giant hand-painted film hoarding on bamboo scaffolding above an Art Deco cinema shows Raghu Bhai with his chai, Pandit Shastri with a kundli, Captain Kaala and Coach Simran with her stopwatch.</p>
       <canvas class="rain" aria-hidden="true"></canvas>
 
-      <div class="hero-poster" data-depth="0.6">
+      <div class="hero-copy" data-depth="0.45">
         <p class="hero-kicker"><span class="neon" data-text="NOW SHOWING">NOW SHOWING</span></p>
-        <p class="hero-hindi" lang="hi" aria-hidden="true">सिनेमशीन</p>
-        <h1 id="hero-title" class="hero-title">
-          <span class="painted painted--top" data-text="CINE">CINE</span>
-          <span class="painted" data-text="MACHINE">MACHINE</span>
-        </h1>
-        <p class="hero-sig">a film by <span>Pratyush Singh</span></p>
-        <p class="hero-roles"><span>Live&nbsp;AI&nbsp;Characters</span><i>✦</i><span>Memory</span><i>✦</i><span>Voice</span></p>
-        <p class="hero-line">Art that feels. Code that scales. Characters that <em>remember you.</em></p>
+        <p class="hero-hindi" lang="hi">बोलती तस्वीरें</p>
+        <h1 id="hero-title" class="hero-title"><span class="ht-cine">Cine</span><span class="ht-machine">Machine</span></h1>
+        <p class="hero-name"><b>Bolti Tasveerein</b><span>the talkies that talk back</span></p>
+        <p class="hero-line">Four painted characters, alive: they talk in Hinglish, speak in their own voices and <em>remember you.</em></p>
         <div class="hero-cta">
           <a class="btn btn--hot" href="#booth">Talk to the characters</a>
           <a class="btn btn--ghost" href="#machine">See how it's built</a>
         </div>
       </div>
 
-      <div class="billing" aria-label="Credits">
-        <p><b>A CINEMACHINE PRODUCTION</b> · WRITTEN, DESIGNED &amp; ENGINEERED BY <b>PRATYUSH SINGH</b></p>
-        <p class="billing-cast">STARRING <b>RAGHU BHAI</b> · <b>PANDIT SHASTRI</b> · <b>CAPTAIN KAALA</b> · <b>COACH SIMRAN</b> · VOICES BY <b>GEMINI TTS</b> · MEMORY BY <b>KIRDAAR ENGINE</b></p>
+      <div class="billing" aria-label="Billing">
+        <p><b>A CINEMACHINE PRODUCTION</b> · STARRING <b>RAGHU BHAI</b> · <b>PANDIT SHASTRI</b> · <b>CAPTAIN KAALA</b> · <b>COACH SIMRAN</b></p>
+        <p class="billing-cast">VOICES BY <b>GEMINI TTS</b> · MEMORY BY <b>KIRDAAR ENGINE</b> · PAINTED ON LOCATION IN <b>BOMBAY</b></p>
       </div>
       <a class="scroll-cue" href="#now-showing" aria-label="Scroll to Now Showing"><span></span></a>
     </section>

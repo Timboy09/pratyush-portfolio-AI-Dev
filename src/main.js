@@ -9,7 +9,7 @@ import './styles/hero.css';
 import './styles/sections.css';
 import './styles/show.css';
 import './styles/palace.css';
-import { motionToggle, parallax, rain, skyline } from './js/hero.js';
+import { motionToggle, parallax, rain } from './js/hero.js';
 import { renderPosters } from './js/showing.js';
 import { initBooth, select } from './js/booth.js';
 import { renderMachine, initCompare } from './js/machine.js';
@@ -27,7 +27,6 @@ leader();
 initPalace();
 
 const hero = document.querySelector('.hero');
-skyline(hero.querySelector('.hero-skyline'));
 const rainFx = rain(hero.querySelector('.rain'));
 parallax(hero);
 motionToggle(document.getElementById('motion-toggle'), () => rainFx.sync());
