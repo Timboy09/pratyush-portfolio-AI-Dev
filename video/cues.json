@@ -1,0 +1,29 @@
+{
+  "fps": 24,
+  "durationInFrames": 876,
+  "beatSeconds": 0.3724,
+  "score": { "src": "public/audio/score.mp3", "startAtSeconds": 24.143, "endAtSeconds": 60.8 },
+  "hits": [
+    { "frame": 143, "scoreSeconds": 30.101, "use": "title slam" },
+    { "frame": 286, "scoreSeconds": 36.074, "use": "lightning on Captain Kaala" },
+    { "frame": 552, "scoreSeconds": 47.15, "use": "the word 'chhap' (printed)" }
+  ],
+  "shots": [
+    { "id": 1, "name": "hook", "from": 0, "to": 72 },
+    { "id": 2, "name": "eyes", "from": 72, "to": 143 },
+    { "id": 3, "name": "title", "from": 143, "to": 215 },
+    { "id": 4, "name": "cast-hall", "from": 215, "to": 358 },
+    { "id": 5, "name": "memory", "from": 358, "to": 465 },
+    { "id": 6, "name": "payoff", "from": 465, "to": 644 },
+    { "id": 7, "name": "censor-board", "from": 644, "to": 697 },
+    { "id": 8, "name": "factory", "from": 697, "to": 769 },
+    { "id": 9, "name": "end-card", "from": 769, "to": 876 }
+  ],
+  "voices": [
+    { "who": "coach", "src": "public/voice/coach-3a023e3925.mp3", "in": 0.24, "out": 1.12, "atFrame": 215, "line": "Chal oye!" },
+    { "who": "pandit", "src": "public/voice/pandit-8c21bf5393.mp3", "in": 0, "out": 1.45, "atFrame": 250, "line": "Aaiye aaiye, beta!" },
+    { "who": "kaala", "src": "public/voice/kaala-715eb2d573.mp3", "in": 0.29, "out": 2.46, "atFrame": 286, "line": "Aboard the Jalpari…" },
+    { "who": "bhai", "src": "TO RECORD: video/public/audio/bhai-recall.mp3", "atFrame": 480, "line": "Arre Arjun, tera naam aur tera kal ka interview, dono mere dimaag mein chhap gaye hain." },
+    { "who": "bhai", "src": "TO RECORD: same take, second sentence", "atFrame": 785, "line": "Tu tension mat le, tera bhai yahi hai." }
+  ]
+}

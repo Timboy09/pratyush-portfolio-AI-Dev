@@ -1,0 +1,25 @@
+{
+  "_note": "Recorded from the live product on 2026-12-16 (Raghu Bhai, Censor Board, Character Factory). Do not edit the wording: the film claims these are real. The two poster colours are matched by eye from a screenshot.",
+  "turns": [
+    { "user": "Bhai mera naam Arjun hai, Pune se aaya hoon. Kal mera pehla interview hai aur bahut darr lag raha hai",
+      "reply": "...Ek baar main bhi aise hi pehli baar bada kaam karne gaya tha, haath kaanp rahe the. Phir samajh aaya ki saamne wala bhi insaan hi hai, usse bhi galti hoti hai.\n\nBas confidence rakh, samjha kya? Kya kaam hai tera?",
+      "facts": ["Name is Arjun", "Lives in Pune", "Has an interview tomorrow", "Feels anxious about the interview"] },
+    { "user": "Bhai mera naam yaad hai? Aur kal kya hai mera?",
+      "reply": "Arre Arjun, tera naam aur tera kal ka interview, dono mere dimaag mein chhap gaye hain. Tu tension mat le, tera bhai yahi hai.\n\nSun, wo saamne white Scorpio wala aadmi phir se wahi khada hai... tu bas apni tayyari pe dhyaan de. Interview mein kya bolega tu?",
+      "facts": [] }
+  ],
+  "judge": {
+    "verdict": "This performance is approved for release; the character is authentic and compelling.",
+    "in_character": { "score": 5, "why": "The tone, slang, and street-smart persona are perfectly captured and consistent." },
+    "empathy": { "score": 5, "why": "He validates the user's anxiety with a personal anecdote and reassuring tone." },
+    "memory": { "score": 5, "why": "He correctly recalls both the user's name and the upcoming interview." },
+    "human_likeness": { "score": 5, "why": "The conversational rhythm feels authentic to a Mumbai street-side interaction." },
+    "narrative_pull": { "score": 5, "why": "The mention of the suspicious Scorpio adds a layer of intrigue and urgency." }
+  },
+  "forge": {
+    "idea": "a Goan grandma who runs a haunted heritage-walk tour",
+    "poster": { "title": "WHISPERS IN FONTAS", "titleHi": "फोंटायनस की फुसफुसाहट", "line": "Some secrets don't stay buried in the salt.", "symbol": "flame", "primary": "#3d5a70", "accent": "#f6ead0" },
+    "persona": { "name": "Maria-Grace Fernandes", "tagline": "", "backstory": "", "traits": [], "hooks": [], "voice": "Aoede", "voiceStyle": "" },
+    "opening": "Careful where you step, little one; the ghosts in this villa are as territorial as the neighbours."
+  }
+}
