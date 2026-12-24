@@ -38,6 +38,17 @@ fs.mkdirSync(OUT, { recursive: true });
     await page.evaluate(() => document.querySelector('.booth-grid').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForTimeout(400);
     await shot('.screen', `screen-${i + 1}`);
+    // where each phrase sits on the capture (0-1), so it can lift off the glass
+    if (!i) fs.writeFileSync(`${OUT}/phrases.json`, JSON.stringify(await page.evaluate(() => {
+      const box = document.querySelector('.screen').getBoundingClientRect(), p = [...document.querySelectorAll('#log .msg--user p, #log .msg--user')].pop();
+      const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n, out = {};
+      while ((n = w.nextNode())) for (const t of ['mera naam Arjun hai', 'Pune se aaya hoon', 'Kal mera pehla interview hai']) {
+        const k = n.data.indexOf(t); if (k < 0) continue;
+        const r = document.createRange(); r.setStart(n, k); r.setEnd(n, k + t.length);
+        out[t] = [...r.getClientRects()].map((b) => [(b.x - box.x) / box.width, (b.y - box.y) / box.height, b.width / box.width, b.height / box.height]);
+      }
+      return out;
+    })));
   };
   await say(0); await shot('.memory', 'memory');
   await say(1); await shot('#log .msg--user', 'ask', true);

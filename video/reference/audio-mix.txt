@@ -1,7 +1,0 @@
-[0:a]atrim=24.143:60.8,asetpts=PTS-STARTPTS,afade=t=in:d=0.25,afade=t=out:st=35.0:d=1.5,aformat=channel_layouts=stereo:sample_rates=48000[m];
-[1:a]atrim=0.24:1.12,asetpts=PTS-STARTPTS,afade=t=out:st=0.8:d=0.08,adelay=8958:all=1,aformat=channel_layouts=stereo:sample_rates=48000[c];
-[2:a]atrim=0:1.45,asetpts=PTS-STARTPTS,adelay=10430:all=1,aformat=channel_layouts=stereo:sample_rates=48000[p];
-[3:a]atrim=0.29:2.46,asetpts=PTS-STARTPTS,afade=t=out:st=2.09:d=0.08,adelay=11930:all=1,aformat=channel_layouts=stereo:sample_rates=48000[k];
-[c][p][k]amix=inputs=3:normalize=0:duration=longest,apad=whole_dur=36.5,asplit[v1][v2];
-[m][v1]sidechaincompress=threshold=0.02:ratio=6:attack=60:release=350[md];
-[md][v2]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1:LRA=9,aresample=48000[a]

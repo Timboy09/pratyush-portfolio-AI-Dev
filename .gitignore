@@ -3,3 +3,6 @@ dist/
 .env
 .env.*
 .vercel/
+# Rebuilt from the site: Bhai's loop as frames, and recordings of the app
+video/assets/seq/
+video/assets/app
