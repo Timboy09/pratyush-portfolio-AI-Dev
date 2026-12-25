@@ -120,13 +120,13 @@
 .toast.show { translate: -50% 0; }
 
 /* ===== Censor certificate dialog ===== */
-.cert { width: min(94vw, 720px); max-height: 92vh; padding: 0; border: 0; border-radius: 6px; background: #f6ecd2; color: #1a120c; box-shadow: 0 30px 90px rgb(0 0 0 / .7); }
+.cert { width: min(94vw, 720px); max-height: 92vh; max-height: 92dvh; padding: 0; border: 0; border-radius: 6px; background: #f6ecd2; color: #1a120c; box-shadow: 0 30px 90px rgb(0 0 0 / .7); }
 .cert::backdrop { background: rgb(7 5 12 / .78); backdrop-filter: blur(3px); }
-.cert-inner { padding: clamp(1.2rem, 4vw, 2.2rem); border: 10px double #7a1b12; margin: .6rem; display: grid; gap: .6rem; background: radial-gradient(circle at 50% 40%, rgb(255 255 255 / .5), transparent 60%); }
+.cert-inner { padding: clamp(1.2rem, 4vw, 2.2rem); border: 10px double #7a1b12; margin: .6rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; background: radial-gradient(circle at 50% 40%, rgb(255 255 255 / .5), transparent 60%); }
 .cert-board { margin: 0; text-align: center; font: 600 .75rem/1.3 var(--f-mono); letter-spacing: .22em; text-transform: uppercase; color: #7a1b12; }
-.cert-title { margin: 0; text-align: center; font: 400 2.4rem/1 var(--f-display); letter-spacing: .25em; }
+.cert-title { margin: 0; text-align: center; font: 400 2.4rem/1 var(--f-display); letter-spacing: .25em; text-indent: .25em; outline: none; }
 .cert-film { margin: .3rem 0 0; font-family: var(--f-mono); font-size: .85rem; }
-.cert-quote { margin: 0; padding: .7rem .9rem; border-left: 4px solid #7a1b12; background: rgb(122 27 18 / .06); font: 400 1rem/1.45 var(--f-serif); max-height: 8rem; overflow: auto; }
+.cert-quote { margin: 0; padding: .7rem .9rem; border-left: 4px solid #7a1b12; background: rgb(122 27 18 / .06); font: 400 1rem/1.45 var(--f-serif); max-height: 8rem; overflow: auto; overflow-wrap: anywhere; }
 .cert-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .cert-table th { text-align: left; font: 400 1rem/1 var(--f-display); letter-spacing: .06em; padding: .45rem .5rem .45rem 0; white-space: nowrap; }
 .cert-table td { padding: .45rem .5rem; border-top: 1px dashed #b89f6c; vertical-align: top; }
@@ -141,6 +141,20 @@
 .cert-avg { margin: 0; font: 400 .7rem/1.4 var(--f-mono); color: #6b5d43; }
 .cert-close { justify-self: center; margin-top: .6rem; color: #1a120c; border-color: #1a120c; background: transparent; }
 .cert-close:hover { color: #7a1b12; border-color: #7a1b12; }
+/* Phones: name and stars share a line, the judge's reason sits underneath */
+@media (max-width: 560px) {
+  .cert-inner { padding: 1rem .85rem; border-width: 7px; margin: .4rem; }
+  .cert-board { font-size: .68rem; letter-spacing: .12em; }
+  .cert-title { font-size: clamp(1.7rem, 9vw, 2.2rem); letter-spacing: .14em; text-indent: .14em; }
+  .cert-quote { max-height: none; }
+  .cert-table, .cert-table tbody { display: block; }
+  .cert-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .6rem; align-items: baseline; padding: .6rem 0; border-top: 1px dashed #b89f6c; }
+  .cert-table tr:first-child { border-top: 0; }
+  .cert-table th, .cert-table td { padding: 0; border: 0; white-space: normal; }
+  .cert-table .why { grid-column: 1 / -1; line-height: 1.45; }
+  .cert-foot { gap: .4rem .9rem; }
+  .stamp { width: 76px; height: 76px; font-size: 1.6rem; }
+}
 
 /* ===== THE MACHINE: reel of stages ===== */
 .machine { padding: 8rem 0 6rem; background: radial-gradient(80% 50% at 80% 0%, rgb(31 224 207 / .08), transparent 70%); }

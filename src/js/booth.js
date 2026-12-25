@@ -327,7 +327,7 @@ function showCertificate(c, reply, d) {
   body.innerHTML = `
     <p class="cert-film">Film: <b></b></p>
     <blockquote class="cert-quote"></blockquote>
-    <table class="cert-table"><tbody>${keys.map((k) => `<tr><th scope="row">${LABELS[k]}</th><td><span class="stars" aria-label="${d[k].score} out of 5">${'★'.repeat(d[k].score)}${'☆'.repeat(5 - d[k].score)}</span></td><td class="why"></td></tr>`).join('')}</tbody></table>
+    <table class="cert-table" role="table"><tbody role="rowgroup">${keys.map((k) => `<tr role="row"><th scope="row" role="rowheader">${LABELS[k]}</th><td role="cell"><span class="stars" role="img" aria-label="${d[k].score} out of 5">${'★'.repeat(d[k].score)}${'☆'.repeat(5 - d[k].score)}</span></td><td role="cell" class="why"></td></tr>`).join('')}</tbody></table>
     <div class="cert-foot"><div class="stamp" data-grade="${grade}" aria-label="Certified ${grade}">${grade}</div><p class="verdict"></p><p class="cert-avg">Mean score ${avg.toFixed(1)} / 5 · judged by an LLM with anchored rubrics (same rubrics as the Kirdaar eval harness)</p></div>`;
   body.querySelector('.cert-film b').textContent = c.name;
   body.querySelector('.cert-quote').textContent = reply;
